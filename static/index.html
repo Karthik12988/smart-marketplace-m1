@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14251f">
+  <title>Smart Marketplace · M1</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="identity">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div><strong>Smart Marketplace</strong><span>Algorithm engineering lab</span></div>
+      </div>
+      <nav class="nav" aria-label="Workspace">
+        <a href="#catalogue" data-view="catalogue" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Catalogue</a>
+        <a href="#events" data-view="events"><span class="nav-icon" aria-hidden="true">◷</span>Event buffer</a>
+        <a href="#fingerprints" data-view="fingerprints"><span class="nav-icon" aria-hidden="true">⌗</span>Fingerprints</a>
+        <a href="#benchmarks" data-view="benchmarks"><span class="nav-icon" aria-hidden="true">▥</span>Benchmarks</a>
+      </nav>
+      <div class="sidebar-foot"><span class="live-dot"></span><div><strong>Milestone M1</strong><small>Sessions 1–6 · Local prototype</small></div></div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <header class="topbar">
+        <span class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="breadcrumb">Catalogue</strong></span>
+        <div class="top-actions">
+          <label class="dataset-label" for="dataset">Data set</label>
+          <select id="dataset" aria-label="Data set">
+            <option value="1000">Demo · 1,000 products</option>
+            <option value="20">Fixture · 20 products</option>
+            <option value="12000">Scale · 12,000 products</option>
+          </select>
+          <button id="import-open" type="button" class="secondary">Import CSV</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="view-catalogue" aria-labelledby="catalogue-title">
+          <div class="hero">
+            <div><p class="eyebrow">SESSION 01 · EXACT SEARCH</p><h1 id="catalogue-title">Product catalogue</h1><p>Explore the data and check each linear scan against an independent reference.</p></div>
+            <button id="fixture-button" class="hero-button" type="button">Run Session 1 fixture <span aria-hidden="true">↗</span></button>
+          </div>
+          <div id="catalogue-metrics" class="metrics" aria-label="Catalogue totals"></div>
+          <div class="panel inventory">
+            <div class="panel-header"><div><h2>Search inventory</h2><p id="result-caption" aria-live="polite">Loading catalogue…</p></div><span id="oracle-state" class="status" hidden></span></div>
+            <form id="search-form" class="search-form">
+              <label class="search-box"><span>Find products</span><input id="query-text" type="search" maxlength="200" placeholder="Search titles and descriptions"></label>
+              <label><span>Category</span><select id="category"><option value="">All categories</option></select></label>
+              <label><span>Max price (₹)</span><input id="max-price" type="number" min="0" max="999999999999" step="1" placeholder="No limit"></label>
+              <label><span>Sort by</span><select id="sort"><option value="id">Product ID</option><option value="price_asc">Price · low to high</option><option value="price_desc">Price · high to low</option><option value="stock">Stock available</option><option value="title">Product name</option></select></label>
+              <label class="check"><input id="stock-only" type="checkbox" checked><span>In stock only</span></label>
+              <button class="primary" type="submit">Search</button>
+            </form>
+            <div class="table-scroll" id="catalogue-table"></div>
+            <div class="pagination"><span id="page-label"></span><div><button type="button" class="secondary" id="prev-page" disabled>‹ Previous</button><button type="button" class="secondary" id="next-page" disabled>Next ›</button></div></div>
+          </div>
+          <div class="panel evidence" id="fixture-result" hidden></div>
+        </section>
+
+        <section id="view-events" aria-labelledby="events-title" hidden>
+          <div class="hero"><div><p class="eyebrow">SESSION 03 · AMORTISED ANALYSIS</p><h1 id="events-title">Event buffer</h1><p>Replay seeded marketplace events and inspect each allocation and copy.</p></div></div>
+          <div id="event-metrics" class="metrics"></div>
+          <div class="panel"><div class="panel-header"><div><h2>Append trace</h2><p>Capacity doubles whenever the buffer fills.</p></div><span id="event-status" class="status" hidden></span></div>
+            <form class="control-row" id="event-form"><label><span>Events to replay</span><input id="event-count" type="number" min="1" max="256" value="8" required></label><button class="primary" type="submit">Replay events</button></form>
+            <div class="table-scroll" id="events-table"></div>
+            <div class="panel-note" id="event-note"></div>
+          </div>
+        </section>
+
+        <section id="view-fingerprints" aria-labelledby="fingerprints-title" hidden>
+          <div class="hero"><div><p class="eyebrow">SESSION 04 · EXPECTED COMPLEXITY</p><h1 id="fingerprints-title">Description fingerprints</h1><p>Find exact duplicate descriptions and inspect collisions at different hash widths.</p></div><button class="hero-button" type="button" id="collision-demo">Run collision demo <span aria-hidden="true">↗</span></button></div>
+          <div id="hash-metrics" class="metrics"></div>
+          <div class="panel"><div class="panel-header"><div><h2 id="hash-title">Duplicate check</h2><p id="hash-caption" aria-live="polite"></p></div><span id="hash-status" class="status" hidden></span></div>
+            <form class="control-row" id="hash-form"><label><span>Fingerprint width (bits)</span><input id="hash-bits" type="number" min="1" max="32" value="12" required></label><button class="primary" type="submit">Check catalogue</button></form>
+            <div class="detail-grid" id="hash-details"></div>
+          </div>
+        </section>
+
+        <section id="view-benchmarks" aria-labelledby="benchmarks-title" hidden>
+          <div class="hero"><div><p class="eyebrow">SESSIONS 02, 05 &amp; 06 · PERFORMANCE EVIDENCE</p><h1 id="benchmarks-title">Benchmark results</h1><p>Compare data layout, profiling, and search strategies across catalogue sizes.</p></div><a class="hero-button" href="/api/benchmarks" download="benchmark.json">Download results <span aria-hidden="true">↓</span></a></div>
+          <div id="benchmark-content" aria-live="polite"></div>
+        </section>
+      </div>
+      <footer>Smart Marketplace <span>Algorithm Engineering for Data Systems · 26CS5206E</span></footer>
+    </main>
+  </div>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><h2 id="import-title">Import a catalogue</h2><button type="button" id="import-close" class="secondary" aria-label="Close import">×</button></div>
+    <p>Upload a UTF-8 CSV with product ID, title, description, category, price, stock, and version. The imported data stays in this local tab session.</p>
+    <p><a href="/api/sample.csv">Download the 20-product sample CSV</a></p>
+    <form id="import-form"><label><span>Catalogue CSV</span><input id="import-file" type="file" accept=".csv,text/csv" required></label><p role="status" class="import-status" id="import-status"></p><button type="submit" class="primary">Upload catalogue</button></form>
+  </dialog>
+</body>
+</html>
