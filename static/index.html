@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14251f">
-  <title>Smart Marketplace · M1</title>
+  <title>Smart Marketplace · M2</title>
   <link rel="stylesheet" href="/styles.css">
+  <script defer src="/exact.js"></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -18,11 +19,12 @@
       </div>
       <nav class="nav" aria-label="Workspace">
         <a href="#catalogue" data-view="catalogue" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Catalogue</a>
+        <a href="#exact" data-view="exact"><span class="nav-icon" aria-hidden="true">◇</span>Exact services</a>
         <a href="#events" data-view="events"><span class="nav-icon" aria-hidden="true">◷</span>Event buffer</a>
         <a href="#fingerprints" data-view="fingerprints"><span class="nav-icon" aria-hidden="true">⌗</span>Fingerprints</a>
         <a href="#benchmarks" data-view="benchmarks"><span class="nav-icon" aria-hidden="true">▥</span>Benchmarks</a>
       </nav>
-      <div class="sidebar-foot"><span class="live-dot"></span><div><strong>Milestone M1</strong><small>Sessions 1–6 · Local prototype</small></div></div>
+      <div class="sidebar-foot"><span class="live-dot"></span><div><strong>Milestone M2</strong><small>Sessions 1–12 · Local prototype</small></div></div>
     </aside>
 
     <main id="main" tabindex="-1">
@@ -60,6 +62,88 @@
             <div class="pagination"><span id="page-label"></span><div><button type="button" class="secondary" id="prev-page" disabled>‹ Previous</button><button type="button" class="secondary" id="next-page" disabled>Next ›</button></div></div>
           </div>
           <div class="panel evidence" id="fixture-result" hidden></div>
+        </section>
+
+        <section id="view-exact" aria-labelledby="exact-title" hidden>
+          <div class="hero">
+            <div><p class="eyebrow">SESSIONS 07–12 · MILESTONE M2</p><h1 id="exact-title">Exact services</h1><p>Inspect stock history, find exact text, and run catalogue and event queries.</p></div>
+            <a class="hero-button" href="/api/exact/evidence" download="m2-evidence.json">Download M2 evidence <span aria-hidden="true">↓</span></a>
+          </div>
+          <nav class="exact-tabs" aria-label="Exact services">
+            <button type="button" class="secondary" data-exact-panel="inventory">Inventory &amp; ranges</button>
+            <button type="button" class="secondary" data-exact-panel="substring">Description search</button>
+            <button type="button" class="secondary" data-exact-panel="category">Category paths</button>
+            <button type="button" class="secondary" data-exact-panel="offline">Event history</button>
+          </nav>
+          <div id="exact-inventory-panel">
+            <div class="panel">
+              <div class="panel-header"><div><h2>Inventory snapshots</h2><p>Read an earlier version or change the stock of one product in your tab.</p></div></div>
+              <form class="exact-controls" id="exact-inventory-form">
+                <label><span>Inventory version</span><select id="exact-inventory-version" aria-label="Inventory version"><option value="">Latest version</option></select></label>
+                <label><span>First position</span><input id="exact-inventory-start" type="number" min="1" value="1" required></label>
+                <label><span>Last position</span><input id="exact-inventory-end" type="number" min="0" placeholder="First 12"></label>
+                <button type="submit" class="primary">Query snapshot</button>
+              </form>
+              <div id="exact-inventory-result" aria-live="polite"></div>
+              <form class="exact-controls exact-divider" id="exact-stock-form">
+                <label><span>Product position</span><input id="exact-stock-position" type="number" min="1" value="1" required></label>
+                <label><span>New stock</span><input id="exact-stock-value" type="number" min="0" max="999999999999" required></label>
+                <button type="submit" class="primary">Save new version</button>
+              </form>
+              <p id="exact-stock-status" class="exact-feedback" role="status"></p>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><div><h2>Range experiments</h2><p>Compare a 14-day sales point update or a stock range adjustment with a direct sum. Adjustments here are temporary.</p></div></div>
+              <form class="exact-controls" id="exact-range-form">
+                <label class="exact-workload"><span>Workload</span><select id="exact-range-lab" aria-label="Workload"><option value="sales">Daily sales · Fenwick</option><option value="stock">Stock · Lazy segment tree</option></select></label>
+                <label><span>Query start</span><input id="exact-range-start" type="number" min="1" value="3" required></label>
+                <label><span>Query end</span><input id="exact-range-end" type="number" min="0" value="9" required></label>
+                <label><span>Update start or day</span><input id="exact-range-update-start" type="number" min="1" value="4" required></label>
+                <label><span>Stock update end</span><input id="exact-range-update-end" type="number" min="0" value="6" required disabled></label>
+                <label><span>Adjustment</span><input id="exact-range-delta" type="number" min="-999999999999" max="999999999999" value="2" required></label>
+                <button type="submit" class="primary">Compare sums</button>
+              </form>
+              <div id="exact-range-result" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="panel" id="exact-substring-panel" hidden>
+            <div class="panel-header"><div><h2>Description search</h2><p>Search exact, case-sensitive text within each product description. The selected version determines the displayed stock.</p></div></div>
+            <form class="exact-controls" id="exact-substring-form">
+              <label class="exact-wide"><span>Exact substring</span><input id="exact-substring-pattern" type="text" value="laptop" maxlength="200" required></label>
+              <label><span>Search method</span><select id="exact-substring-method" aria-label="Search method"><option value="suffix_array">Suffix array</option><option value="automaton">Suffix automata</option><option value="scan">Direct scan</option></select></label>
+              <label><span>Inventory version</span><select id="exact-substring-version" aria-label="Inventory version"><option value="">Latest version</option></select></label>
+              <button type="submit" class="primary">Find descriptions</button>
+            </form>
+            <div id="exact-substring-result" aria-live="polite"></div>
+          </div>
+          <div class="panel" id="exact-category-panel" hidden>
+            <div class="panel-header"><div><h2>Category path totals</h2><p>Sum the stock assigned to nodes along a path. Reparenting rebuilds the current hierarchy.</p></div></div>
+            <form class="exact-controls" id="exact-category-form">
+              <label><span>From category</span><select id="exact-category-from" aria-label="From category" required></select></label>
+              <label><span>To category</span><select id="exact-category-to" aria-label="To category" required></select></label>
+              <label><span>Inventory version</span><select id="exact-category-version" aria-label="Inventory version"><option value="">Latest version</option></select></label>
+              <button type="submit" class="primary">Compare path totals</button>
+            </form>
+            <div id="exact-category-result" aria-live="polite"></div>
+            <form class="exact-controls exact-divider" id="exact-move-form">
+              <label><span>Category to move</span><select id="exact-move-child" aria-label="Category to move" required></select></label>
+              <label><span>New parent</span><select id="exact-move-parent" aria-label="New parent" required></select></label>
+              <button type="submit" class="primary">Move category</button>
+            </form>
+            <p id="exact-move-status" class="exact-feedback" role="status"></p>
+          </div>
+          <div class="panel" id="exact-offline-panel" hidden>
+            <div class="panel-header"><div><h2>Historical view queries</h2><p>Count distinct product IDs in a batch of intervals over a fixed replay.</p></div></div>
+            <form class="exact-controls" id="exact-offline-form">
+              <label><span>View events</span><input id="exact-offline-count" type="number" min="1" max="512" value="64" required></label>
+              <label class="exact-wide"><span>Intervals, one start-end pair per line</span><textarea id="exact-offline-intervals" aria-label="Intervals, one start-end pair per line" rows="3" required>1-20
+10-35
+20-45</textarea></label>
+              <label><span>Product ID threshold</span><input id="exact-offline-threshold" type="text" maxlength="200" placeholder="Use first view ID"></label>
+              <button type="submit" class="primary">Run query batch</button>
+            </form>
+            <div id="exact-offline-result" aria-live="polite"></div>
+          </div>
         </section>
 
         <section id="view-events" aria-labelledby="events-title" hidden>

@@ -1,7 +1,6 @@
-"""Loopback web interface for the Smart Marketplace M1 prototype."""
+"""Loopback web interface for the Smart Marketplace M2 prototype."""
 
 import argparse
-from collections import OrderedDict
 from dataclasses import asdict
 from functools import lru_cache
 from http import HTTPStatus
@@ -9,7 +8,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
-from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
 from benchmarks import load_report
@@ -18,6 +16,7 @@ from core import (
     fixture_evidence, load_catalogue, make_events, oracle, parse_catalogue_csv,
     scan, scan_trace,
 )
+from exact import Conflict, Workspaces
 
 
 ROOT = Path(__file__).resolve().parent
@@ -29,7 +28,10 @@ STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/styles.css': ('styles.css', 'text/css; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+    '/exact.js': ('exact.js', 'text/javascript; charset=utf-8'),
 }
+EXACT_GET = {'inventory', 'substring', 'category'}
+EXACT_POST = {'inventory', 'category', 'aggregate', 'offline'}
 SORT_KEYS = {
     'id': lambda product: product.id,
     'price_asc': lambda product: (product.price, product.id),
@@ -61,21 +63,7 @@ def fixture_with_scales():
 class MarketplaceServer(ThreadingHTTPServer):
     def __init__(self, address):
         super().__init__(address, MarketplaceHandler)
-        self.imports = OrderedDict()
-        self.import_lock = Lock()
-
-    def get_import(self, session):
-        with self.import_lock:
-            products = self.imports[session]
-            self.imports.move_to_end(session)
-            return products
-
-    def set_import(self, session, products):
-        with self.import_lock:
-            self.imports[session] = tuple(products)
-            self.imports.move_to_end(session)
-            if len(self.imports) > 12:
-                self.imports.popitem(last=False)
+        self.workspaces = Workspaces()
 
 
 class MarketplaceHandler(BaseHTTPRequestHandler):
@@ -100,17 +88,23 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
             raise ValueError('Refresh this tab and try again.')
         return token
 
-    def products(self, params):
+    def dataset(self, params):
         dataset = params.get('dataset', '1000')
         if dataset == 'imported':
-            try:
-                return self.server.get_import(self.session())
-            except KeyError:
-                raise ValueError('This import has expired. Upload the catalogue again.') from None
-        size = int(dataset)
-        if size not in DEMO_SIZES:
+            return 'imported', None
+        if not isinstance(dataset, str) or dataset not in ('20', '1000', '12000'):
             raise ValueError('Select a supported catalogue size.')
-        return demo_catalogue(size)
+        return dataset, demo_catalogue(int(dataset))
+
+    def workspace(self, params):
+        dataset, products = self.dataset(params)
+        return self.server.workspaces.get(self.session(), dataset, products)
+
+    def products(self, params):
+        dataset, products = self.dataset(params)
+        if dataset == 'imported':
+            return self.server.workspaces.get(self.session(), dataset).products
+        return products
 
     def do_GET(self):
         url = urlsplit(self.path)
@@ -129,41 +123,88 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
                 self.fingerprints(params)
             elif url.path == '/api/benchmarks':
                 self.json_response(load_report())
+            elif url.path == '/api/exact/evidence':
+                self.response(HTTPStatus.OK, (ROOT / 'evidence' / 'm2.json').read_bytes(),
+                              'application/json; charset=utf-8')
+            elif url.path.startswith('/api/exact/') and url.path.rsplit('/', 1)[1] in EXACT_GET:
+                self.exact(url.path.rsplit('/', 1)[1], params)
             elif url.path == '/api/sample.csv':
                 self.response(HTTPStatus.OK, catalogue_csv(demo_catalogue(20)).encode('utf-8'),
                               'text/csv; charset=utf-8', Content_Disposition='attachment; filename="sample-catalogue.csv"')
             else:
                 self.json_response({'error': 'Page not found.'}, HTTPStatus.NOT_FOUND)
         except FileNotFoundError:
-            self.json_response({'error': 'The benchmark report is unavailable. Run python benchmarks.py.'},
+            self.json_response({'error': 'The evidence report is unavailable. See the README for the replay command.'},
                                HTTPStatus.SERVICE_UNAVAILABLE)
         except (TypeError, ValueError) as error:
             self.json_response({'error': str(error)}, HTTPStatus.BAD_REQUEST)
 
     def do_POST(self):
-        if self.path != '/api/import':
+        route = self.path.removeprefix('/api/exact/')
+        exact = self.path.startswith('/api/exact/') and route in EXACT_POST
+        if self.path != '/api/import' and not exact:
             self.json_response({'error': 'Page not found.'}, HTTPStatus.NOT_FOUND)
             return
         try:
             session = self.session()
             if self.headers.get_content_type() != 'application/json':
-                raise ValueError('Expected a JSON request containing CSV text.')
+                raise ValueError('Expected a JSON request.')
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= CSV_LIMIT:
-                raise ValueError('The import request must be smaller than 8 MB.')
+            limit = 64 * 1024 if exact else CSV_LIMIT
+            if not 0 < length <= limit:
+                raise ValueError('The request body is empty or too large.')
             payload = json.loads(self.rfile.read(length))
+            if exact:
+                if not isinstance(payload, dict):
+                    raise ValueError('Expected a JSON object.')
+                self.exact(route, payload, update=True)
+                return
             if not isinstance(payload, dict) or not isinstance(payload.get('csv'), str):
                 raise ValueError('Upload a valid UTF-8 CSV file.')
             products = parse_catalogue_csv(payload['csv'])
             if not 1 <= len(products) <= IMPORT_LIMIT:
                 raise ValueError('Upload between 1 and 20,000 products.')
-            self.server.set_import(session, products)
+            self.server.workspaces.set(session, 'imported', tuple(products))
             self.json_response({'count': len(products)})
+        except Conflict as error:
+            self.json_response({'error': str(error)}, HTTPStatus.CONFLICT)
         except (TypeError, ValueError) as error:
             self.json_response({'error': str(error)}, HTTPStatus.BAD_REQUEST)
 
+    def exact(self, route, params, update=False):
+        if update and route in ('inventory', 'category'):
+            with self.server.workspaces.lock:
+                workspace = self.workspace(params)
+                result = workspace.update(params) if route == 'inventory' else workspace.category(params, move=True)
+            self.json_response(result)
+            return
+
+        workspace = self.workspace(params)
+        if route == 'inventory':
+            result = workspace.inventory(params)
+        elif route == 'category':
+            result = workspace.category(params)
+        elif route == 'substring':
+            result = workspace.substring(params, self.server.workspaces.indexes)
+        elif route == 'aggregate':
+            result = workspace.aggregate(params)
+        else:
+            result = workspace.offline(params)
+        self.json_response(result)
+
     def catalogue(self, params):
-        products = self.products(params)
+        dataset, products = self.dataset(params)
+        version = 0
+        if dataset == 'imported':
+            products, version = self.workspace(params).catalogue(params)
+        elif self.headers.get('X-Market-Session'):
+            workspace = self.server.workspaces.find(self.session(), dataset)
+            if workspace is not None:
+                products, version = workspace.catalogue(params)
+            elif params.get('version', '0') != '0':
+                raise ValueError('This catalogue has only its original version V0.')
+        elif params.get('version', '0') != '0':
+            raise ValueError('Send the browser session to query inventory history.')
         price = params.get('max_price')
         if price is not None and (not price.isdecimal() or len(price) > 12):
             raise ValueError('Enter a valid maximum price in whole rupees.')
@@ -180,7 +221,7 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
         page = min(page_count, max(1, int(params.get('page', '1'))))
         offset = (page - 1) * PAGE_SIZE
         self.json_response({
-            'total': len(products), 'available': sum(product.stock > 0 for product in products),
+            'total': len(products), 'available': sum(product.stock > 0 for product in products), 'version': version,
             'categories': sorted({product.category for product in products}, key=str.casefold),
             'result_count': len(matches), 'page': page, 'page_count': page_count, 'page_size': PAGE_SIZE,
             'verified': result_ids == expected, 'products': [asdict(product) for product in ordered[offset:offset + PAGE_SIZE]],
@@ -212,7 +253,7 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
     with MarketplaceServer(('127.0.0.1', args.port)) as server:
-        print(f'Smart Marketplace M1 is running at http://127.0.0.1:{server.server_port}', flush=True)
+        print(f'Smart Marketplace M2 is running at http://127.0.0.1:{server.server_port}', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

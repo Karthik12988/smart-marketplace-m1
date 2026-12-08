@@ -5,7 +5,7 @@ const session = sessionStorage.getItem('market-session') || crypto.randomUUID();
 sessionStorage.setItem('market-session', session);
 const state = { view: '', page: 1, query: {}, demo: false, benchmark: null };
 const requests = new Map();
-const views = { catalogue: 'Catalogue', events: 'Event buffer', fingerprints: 'Fingerprints', benchmarks: 'Benchmarks' };
+const views = { catalogue: 'Catalogue', exact: 'Exact services', events: 'Event buffer', fingerprints: 'Fingerprints', benchmarks: 'Benchmarks' };
 
 function html(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -83,7 +83,8 @@ function renderCatalogue(result) {
   category.replaceChildren(new Option('All categories', ''), ...result.categories.map(value => new Option(value, value)));
   category.value = result.categories.includes(selected) ? selected : '';
   metrics('catalogue-metrics', [['Products in catalogue', fmt(result.total)], ['Products in stock', fmt(result.available)], ['Categories', fmt(result.categories.length)]]);
-  byId('result-caption').textContent = `${fmt(result.result_count)} ${result.result_count === 1 ? 'match' : 'matches'} across ${fmt(result.total)} ${result.total === 1 ? 'product' : 'products'}`;
+  const matches = `${fmt(result.result_count)} ${result.result_count === 1 ? 'match' : 'matches'} across ${fmt(result.total)} ${result.total === 1 ? 'product' : 'products'}`;
+  byId('result-caption').textContent = result.version ? `${matches} · Inventory V${result.version}` : matches;
   status('oracle-state', result.verified, '✓ Reference verified', 'Reference mismatch');
   byId('catalogue-table').innerHTML = result.products.length ? table(['PRODUCT', 'ID', 'CATEGORY', 'PRICE', 'STOCK', 'VERSION'], result.products.map(product => [
     `<span class="product-name">${html(product.title)}</span><span class="product-description">${html(product.description)}</span>`,
@@ -99,11 +100,12 @@ function renderCatalogue(result) {
 
 async function runFixture() {
   byId('dataset').value = '20';
+  resetExactDataset();
   byId('query-text').value = '';
   byId('max-price').value = '60000';
   byId('stock-only').checked = true;
   byId('sort').value = 'id';
-  state.query = { ...queryFromForm(), category: 'Laptops' };
+  state.query = { ...queryFromForm(), category: 'Laptops', version: '0' };
   state.page = 1;
   const panel = byId('fixture-result');
   panel.hidden = false;
@@ -192,7 +194,7 @@ function loadBenchmarks() {
   return latest('benchmark', signal => api('benchmarks', null, { signal }), renderBenchmarks, 'benchmark-content');
 }
 
-const loaders = { catalogue: loadCatalogue, events: loadEvents, fingerprints: loadFingerprints, benchmarks: loadBenchmarks };
+const loaders = { catalogue: loadCatalogue, exact: loadExact, events: loadEvents, fingerprints: loadFingerprints, benchmarks: loadBenchmarks };
 
 function changeView() {
   const candidate = location.hash.slice(1);
@@ -216,6 +218,7 @@ function resetDatasetView() {
   state.query = queryFromForm();
   state.page = 1;
   state.demo = false;
+  resetExactDataset();
   loaders[state.view]();
 }
 
@@ -260,5 +263,6 @@ byId('import-form').addEventListener('submit', async event => {
   }
 });
 window.addEventListener('hashchange', changeView);
+setupExact();
 state.query = queryFromForm();
 changeView();
