@@ -1,5 +1,6 @@
-"""Reproduce the correctness checks for Milestones M1 and M2."""
+"""Reproduce the correctness checks for Milestones M1 through M3."""
 
+from collections import Counter
 from dataclasses import replace
 from http import HTTPStatus
 from http.client import HTTPConnection
@@ -20,7 +21,11 @@ from core import (
     duplicate_report, event_trace, fixture_evidence, load_catalogue, make_events,
     oracle, parse_catalogue_csv, scan,
 )
+from membership import BloomFilter, HyperLogLog, membership_evidence, membership_report, visitor_report
+from near_duplicates import duplicate_fixture, near_duplicate_report, word_shingles
+from probabilistic import replay
 from ranges import Fenwick, LazySegmentTree, StockHistory
+from sketches import CountMinSketch, TDigest, frequency_evidence, heavy_hitter_report, latency_report
 from substrings import SuffixArrayIndex, SuffixAutomataIndex, substring_evidence
 
 
@@ -170,6 +175,7 @@ class ExactMilestoneTests(unittest.TestCase):
             jobs = (
                 ('benchmarks.py', ['--sizes', '20', '100', '--trials', '3'], 'benchmark.json'),
                 ('m2_evidence.py', [], 'm2.json'),
+                ('m3_evidence.py', [], 'm3.json'),
             )
             for script, flags, name in jobs:
                 with self.subTest(script=script):
@@ -182,6 +188,111 @@ class ExactMilestoneTests(unittest.TestCase):
                         self.assertEqual(report['settings']['sizes'], [20, 100])
                     else:
                         self.assertTrue(report['verified'])
+
+
+class ProbabilisticMilestoneTests(unittest.TestCase):
+    def test_session_13_false_positives_still_use_exact_membership(self):
+        known = [f'P{index:04}' for index in range(100)]
+        absent = [f'New-{index:04}' for index in range(1000)]
+        report = membership_report(known, [*known, *absent], target_fpr=0.2)
+        self.assertTrue(report['verified'])
+        self.assertEqual((report['expected_positives'], report['true_positives'], report['false_negatives']), (100, 100, 0))
+        self.assertEqual(report['exact_checks'], 100 + report['false_positives'])
+        self.assertEqual(report['true_negatives'], report['saved_checks'])
+        self.assertEqual(report['observed_fpr'], report['false_positives'] / len(absent))
+        self.assertGreater(report['false_positives'], 0)
+        self.assertLessEqual(report['expected_fpr'], 0.2)
+        self.assertEqual(report['memory_bytes'], (report['bits'] + 7) // 8)
+        self.assertTrue(membership_evidence()['verified'])
+        with self.assertRaises(ValueError):
+            BloomFilter(0)
+
+    def test_session_14_cardinality_repeat_and_merge(self):
+        ids = ['visitor-' + str(index) for index in range(640)]
+        events = [*ids, *ids[::2], *ids[::3]]
+        report = visitor_report(iter(events), precision=10, seed=5)
+        self.assertEqual(report, visitor_report(events, precision=10, seed=5))
+        self.assertEqual((report['exact'], report['registers'], report['memory_bytes']), (len(set(events)), 1024, 1024))
+        self.assertAlmostEqual(report['relative_error'], abs(report['estimate'] - 640) / 640)
+        self.assertTrue(report['merge_matches'])
+        self.assertTrue(report['verified'])
+        tiny = HyperLogLog(4, 5)
+        self.assertEqual(tiny.estimate(), 0)
+        tiny.add(ids[0])
+        once = tiny.estimate()
+        for _ in range(12):
+            tiny.add(ids[0])
+        self.assertEqual(tiny.estimate(), once)
+        self.assertLess(abs(once - 1), 0.1)
+        for other in (HyperLogLog(5, 5), HyperLogLog(4, 8)):
+            with self.assertRaises(ValueError):
+                tiny.merge(other)
+
+    def test_session_15_frequency_collision_and_nonnegative_update(self):
+        report = frequency_evidence()['collision']
+        probe = report['probe']
+        self.assertTrue(report['verified'])
+        self.assertEqual((probe['exact'], probe['estimate'], probe['error']), (1, 101, 100))
+        self.assertEqual(report['trace'][0]['columns'], report['trace'][1]['columns'])
+        sketch = CountMinSketch()
+        sketch.add('laptop', 4)
+        with self.assertRaises(ValueError):
+            sketch.add('laptop', -1)
+        self.assertEqual((sketch.estimate('laptop'), sketch.total), (4, 4))
+
+    def test_session_16_latency_reference_and_bounded_digest_buffer(self):
+        values = [1, 1, 2, 3, 8, 50, 100]
+        latency = latency_report(iter(values), compression=50)
+        self.assertTrue(latency['verified'])
+        self.assertEqual([row['label'] for row in latency['rows']], ['p50', 'p95', 'p99'])
+        for row, expected in zip(latency['rows'], (3, 85, 97)):
+            self.assertAlmostEqual(row['exact'], expected)
+            self.assertAlmostEqual(row['estimate'], expected)
+        many = latency_report((float(value) for value in range(2000)), compression=15)
+        self.assertTrue(many['verified'])
+        self.assertEqual(many['total'], 2000)
+        self.assertLess(many['centroids'], many['total'])
+        self.assertLessEqual(many['peak_buffer'], many['buffer_limit'])
+        digest = TDigest()
+        for value in values:
+            digest.add(value)
+        self.assertEqual((digest.quantile(0), digest.quantile(1)), (1, 100))
+        with self.assertRaises(ValueError):
+            digest.add(float('nan'))
+
+    def test_session_17_duplicate_candidates_pass_independent_jaccard(self):
+        fixture = duplicate_fixture()
+        documents = [(row['id'], row['description']) for row in fixture['documents']]
+        threshold = 0.55
+        report = near_duplicate_report(documents, threshold=threshold, distance=64)
+        self.assertTrue(report['verified'])
+        by_pair = {(row['left'], row['right']): row for row in report['pairs']}
+        for label in fixture['labels']:
+            pair = by_pair[label['left'], label['right']]
+            exact = label['shared'] / label['union']
+            self.assertAlmostEqual(pair['similarity'], exact)
+            self.assertEqual(pair['accepted'], exact >= threshold)
+        self.assertEqual(report['methods']['simhash']['candidates'], 28)
+        self.assertGreater(report['methods']['simhash']['false_positives'], 0)
+        self.assertEqual(report['methods']['simhash']['misses'], 0)
+        self.assertEqual(word_shingles('Ｆａｓｔ USB, Cable'), {('fast', 'usb'), ('usb', 'cable')})
+
+    def test_session_18_heavy_hitter_bounds_and_traces(self):
+        items = list('ABACDAEAFBA')
+        exact = Counter(items)
+        report = heavy_hitter_report(items, counters=2)
+        self.assertTrue(report['verified'])
+        self.assertEqual(report['exact'][0], {'key': 'A', 'exact': 5})
+        for method, direction, action in (('misra_gries', -1, 'decrement'), ('space_saving', 1, 'replace')):
+            candidate = report[method]
+            self.assertLessEqual(candidate['retained'], 2)
+            self.assertEqual(candidate['trace'][0]['action'], action)
+            self.assertIn('A', {row['key'] for row in candidate['rows']})
+            for row in candidate['rows']:
+                self.assertEqual(row['exact'], exact[row['key']])
+                excess = direction * (row['estimate'] - exact[row['key']])
+                self.assertLessEqual(0, excess)
+                self.assertLessEqual(excess, row['error_bound'])
 
 
 class HttpTests(unittest.TestCase):
@@ -358,6 +469,92 @@ class HttpTests(unittest.TestCase):
         self.assertTrue(result['verified'])
         self.assertEqual(result['sorted']['count'], sum(product <= threshold for product in ids[2:8]))
         self.assertTrue(result['sorted']['verified'])
+
+    def test_probabilistic_replay_reports_independent_exact_references(self):
+        path = '/api/probabilistic/analytics?dataset=20&count=750&seed=61&precision=7&compression=25'
+        result = self.api(path)
+        self.assertEqual(result, self.api(path))
+        self.assertTrue(result['verified'])
+        self.assertEqual((result['milestone'], result['count'], result['catalogue_size']), ('M3', 750, 20))
+        replayed = replay(tuple(product.id for product in load_catalogue(20)), 750, 61)
+        self.assertEqual(result['visitors']['exact'], len(set(replayed.visitors)))
+        self.assertTrue(result['visitors']['merge_matches'])
+
+        query_counts = Counter(replayed.queries)
+        frequency = result['frequency']
+        self.assertEqual((frequency['distinct'], frequency['total']), (len(query_counts), 750))
+        for row in [frequency['probe'], *frequency['rows']]:
+            self.assertEqual(row['exact'], query_counts[row['key']])
+            self.assertLessEqual(row['exact'], row['estimate'])
+
+        ordered = sorted(replayed.latencies)
+        latencies = result['latency']['rows']
+        for row in latencies:
+            rank = row['quantile'] * (len(ordered) - 1)
+            left = int(rank)
+            expected = ordered[left] + (ordered[left + 1] - ordered[left]) * (rank - left)
+            self.assertAlmostEqual(row['exact'], expected)
+            self.assertLessEqual(ordered[0], row['estimate'])
+            self.assertLessEqual(row['estimate'], ordered[-1])
+        self.assertEqual(sorted(row['estimate'] for row in latencies), [row['estimate'] for row in latencies])
+        views = Counter(replayed.products)
+        heavy = result['heavy_hitters']
+        for row in heavy['exact']:
+            self.assertEqual(row['exact'], views[row['key']])
+            self.assertIn(row['key'], result['titles'])
+        for method in ('misra_gries', 'space_saving'):
+            self.assertTrue(heavy[method]['verified'])
+
+    def test_probabilistic_membership_and_bloom_csv_gate(self):
+        session = 'm3-membership-test-tab'
+        rows = load_catalogue(20)[:3]
+        self.assertEqual(self.api('/api/import', {'csv': catalogue_csv(rows)}, session=session), {'count': 3})
+        controls = self.api('/api/probabilistic/membership?dataset=imported', session=session)
+        self.assertEqual((controls['known'], controls['candidates'], controls['expected_positives']), (3, 1003, 3))
+        self.assertEqual(controls['false_negatives'], 0)
+        self.assertTrue(controls['verified'])
+        for value, present in (('P00002', True), ('not-a-product', False)):
+            with self.subTest(value=value):
+                params = urlencode({'dataset': 'imported', 'candidate': value})
+                result = self.api('/api/probabilistic/membership?' + params, session=session)
+                self.assertEqual(result['results'][0]['known'], present)
+                self.assertEqual(result['expected_positives'], int(present))
+        invalid = self.api('/api/import', {'csv': catalogue_csv([*rows, rows[0]])}, session=session,
+                           status=HTTPStatus.BAD_REQUEST)
+        self.assertIn('repeated product ID', invalid['error'])
+        self.assertEqual(self.api('/api/catalogue?dataset=imported', session=session)['total'], 3)
+
+    def test_duplicate_review_handles_fixture_and_bounded_catalogue_slice(self):
+        path = '/api/probabilistic/duplicates?'
+        fixture = self.api(path + 'source=fixture&threshold=0.55&distance=64')
+        self.assertEqual((fixture['source'], fixture['documents']), ('fixture', 8))
+        self.assertTrue(fixture['verified'])
+        self.assertGreater(fixture['methods']['simhash']['false_positives'], 0)
+        self.assertTrue(all(row['similarity'] >= fixture['threshold'] for row in fixture['pairs'] if row['accepted']))
+        sample = self.api(path + 'dataset=1000&source=catalogue&start=875')
+        self.assertEqual((sample['start'], sample['end'], sample['documents']), (875, 994, 120))
+        self.assertTrue(sample['verified'])
+        end = self.api(path + 'dataset=20&source=catalogue&start=20')
+        self.assertEqual((end['start'], end['end'], end['documents'], end['exact_pairs']), (20, 20, 1, 0))
+
+    def test_probabilistic_routes_reject_out_of_range_settings(self):
+        for suffix in ('analytics?count=0', 'analytics?seed=-1', 'analytics?precision=15',
+                       'analytics?compression=201', 'analytics?epsilon=nan', 'analytics?delta=0',
+                       'analytics?counters=31', 'membership?target=0', 'membership?target=inf',
+                       'duplicates?threshold=.01', 'duplicates?distance=65', 'duplicates?source=other',
+                       'duplicates?dataset=20&source=catalogue&start=21'):
+            with self.subTest(suffix=suffix):
+                result = self.api('/api/probabilistic/' + suffix, status=HTTPStatus.BAD_REQUEST)
+                self.assertTrue(result['error'])
+        self.api('/api/probabilistic/unknown', status=HTTPStatus.NOT_FOUND)
+
+    def test_probabilistic_evidence_matches_capture(self):
+        captured = json.loads((ROOT / 'evidence' / 'm3.json').read_text(encoding='utf-8'))
+        self.assertEqual(captured['milestone'], 'M3')
+        self.assertTrue(captured['verified'])
+        for key in ('membership', 'visitors', 'frequency', 'latency', 'near_duplicates', 'heavy_hitters', 'catalogue_replay'):
+            self.assertTrue(captured[key]['verified'], key)
+        self.assertEqual(self.api('/api/probabilistic/evidence'), captured)
 
 
 if __name__ == '__main__':

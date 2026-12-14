@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14251f">
-  <title>Smart Marketplace · M2</title>
+  <title>Smart Marketplace · M3</title>
   <link rel="stylesheet" href="/styles.css">
   <script defer src="/exact.js"></script>
+  <script defer src="/probabilistic.js"></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -20,11 +21,12 @@
       <nav class="nav" aria-label="Workspace">
         <a href="#catalogue" data-view="catalogue" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Catalogue</a>
         <a href="#exact" data-view="exact"><span class="nav-icon" aria-hidden="true">◇</span>Exact services</a>
+        <a href="#probabilistic" data-view="probabilistic"><span class="nav-icon" aria-hidden="true">∿</span>Approximate analytics</a>
         <a href="#events" data-view="events"><span class="nav-icon" aria-hidden="true">◷</span>Event buffer</a>
         <a href="#fingerprints" data-view="fingerprints"><span class="nav-icon" aria-hidden="true">⌗</span>Fingerprints</a>
         <a href="#benchmarks" data-view="benchmarks"><span class="nav-icon" aria-hidden="true">▥</span>Benchmarks</a>
       </nav>
-      <div class="sidebar-foot"><span class="live-dot"></span><div><strong>Milestone M2</strong><small>Sessions 1–12 · Local prototype</small></div></div>
+      <div class="sidebar-foot"><span class="live-dot"></span><div><strong>Milestone M3</strong><small>Sessions 1–18 · Local prototype</small></div></div>
     </aside>
 
     <main id="main" tabindex="-1">
@@ -143,6 +145,63 @@
               <button type="submit" class="primary">Run query batch</button>
             </form>
             <div id="exact-offline-result" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section id="view-probabilistic" aria-labelledby="probabilistic-title" hidden>
+          <div class="hero">
+            <div><p class="eyebrow">SESSIONS 13–18 · MILESTONE M3</p><h1 id="probabilistic-title">Approximate analytics</h1><p>Replay marketplace activity and compare compact estimates with exact results.</p></div>
+            <a class="hero-button" href="/api/probabilistic/evidence" download="m3-evidence.json">Download M3 evidence <span aria-hidden="true">↓</span></a>
+          </div>
+          <nav class="approx-tabs" aria-label="Approximate analytics">
+            <button type="button" class="secondary" data-approx-panel="replay" aria-pressed="true">Analytics replay</button>
+            <button type="button" class="secondary" data-approx-panel="membership" aria-pressed="false">Membership checks</button>
+            <button type="button" class="secondary" data-approx-panel="duplicates" aria-pressed="false">Near-duplicate review</button>
+          </nav>
+          <div id="approx-replay-panel">
+            <div class="panel approx-run">
+              <form class="exact-controls" id="approx-replay-form">
+                <label><span>Replay events</span><input name="count" type="number" min="1" max="20000" step="1" value="5000" required></label>
+                <label class="exact-wide"><span>Query to count</span><input name="query" type="text" maxlength="100" value="wireless headphones"></label>
+                <button type="submit" class="primary">Run replay</button>
+                <details class="approx-options"><summary>Sketch settings</summary>
+                  <div class="approx-options-grid">
+                    <label><span>Seed</span><input name="seed" type="number" min="0" max="2147483647" value="42" required></label>
+                    <label><span>HLL precision</span><input name="precision" type="number" min="4" max="14" value="8" required></label>
+                    <label><span>CMS epsilon</span><input name="epsilon" type="number" min=".005" max=".9" step="any" value=".05" required></label>
+                    <label><span>CMS delta</span><input name="delta" type="number" min=".001" max=".9" step="any" value=".05" required></label>
+                    <label><span>t-digest compression</span><input name="compression" type="number" min="10" max="200" value="50" required></label>
+                    <label><span>Heavy-hitter counters</span><input name="counters" type="number" min="2" max="30" value="8" required></label>
+                  </div>
+                </details>
+              </form>
+              <p class="approx-run-note" id="approx-replay-status" role="status"></p>
+            </div>
+            <div id="approx-replay-result"></div>
+          </div>
+          <div id="approx-membership-panel" hidden>
+            <div class="panel">
+              <div class="panel-header"><div><h2>Catalogue ID prefilter</h2><p>Probe the Bloom filter and see which lookups reach the exact ID set.</p></div></div>
+              <form class="exact-controls" id="approx-membership-form">
+                <label class="exact-wide"><span>Product ID</span><input name="candidate" type="text" maxlength="200" placeholder="Leave blank for a mixed batch"></label>
+                <label><span>Target false-positive %</span><input id="approx-target" name="target_percent" type="number" min=".1" max="30" step="any" value="1" required></label>
+                <button type="submit" class="primary">Test membership</button>
+              </form>
+              <div id="approx-membership-result" aria-live="polite"></div>
+            </div>
+          </div>
+          <div id="approx-duplicates-panel" hidden>
+            <div class="panel">
+              <div class="panel-header"><div><h2>Description candidate review</h2><p>Compare MinHash/LSH and SimHash candidates with exact shingle similarity.</p></div></div>
+              <form class="exact-controls" id="approx-duplicates-form">
+                <label class="exact-wide"><span>Descriptions</span><select id="approx-source" name="source" aria-label="Descriptions"><option value="fixture">Labelled fixture</option><option value="catalogue">Active catalogue batch</option></select></label>
+                <label id="approx-start-label" hidden><span>First product position</span><input name="start" type="number" min="1" step="1" value="1" disabled></label>
+                <label><span>Jaccard cutoff</span><input name="threshold" type="number" min=".05" max="1" step="any" value=".55" required></label>
+                <label><span>Max Hamming distance</span><input name="distance" type="number" min="0" max="64" step="1" value="12" required></label>
+                <button type="submit" class="primary">Compare candidates</button>
+              </form>
+              <div id="approx-duplicates-result" aria-live="polite"></div>
+            </div>
           </div>
         </section>
 

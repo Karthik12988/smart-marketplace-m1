@@ -5,7 +5,7 @@ const session = sessionStorage.getItem('market-session') || crypto.randomUUID();
 sessionStorage.setItem('market-session', session);
 const state = { view: '', page: 1, query: {}, demo: false, benchmark: null };
 const requests = new Map();
-const views = { catalogue: 'Catalogue', exact: 'Exact services', events: 'Event buffer', fingerprints: 'Fingerprints', benchmarks: 'Benchmarks' };
+const views = { catalogue: 'Catalogue', exact: 'Exact services', probabilistic: 'Approximate analytics', events: 'Event buffer', fingerprints: 'Fingerprints', benchmarks: 'Benchmarks' };
 
 function html(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -194,7 +194,7 @@ function loadBenchmarks() {
   return latest('benchmark', signal => api('benchmarks', null, { signal }), renderBenchmarks, 'benchmark-content');
 }
 
-const loaders = { catalogue: loadCatalogue, exact: loadExact, events: loadEvents, fingerprints: loadFingerprints, benchmarks: loadBenchmarks };
+const loaders = { catalogue: loadCatalogue, exact: loadExact, probabilistic: loadProbabilistic, events: loadEvents, fingerprints: loadFingerprints, benchmarks: loadBenchmarks };
 
 function changeView() {
   const candidate = location.hash.slice(1);
@@ -219,6 +219,7 @@ function resetDatasetView() {
   state.page = 1;
   state.demo = false;
   resetExactDataset();
+  resetProbabilisticDataset();
   loaders[state.view]();
 }
 
@@ -264,5 +265,6 @@ byId('import-form').addEventListener('submit', async event => {
 });
 window.addEventListener('hashchange', changeView);
 setupExact();
+setupProbabilistic();
 state.query = queryFromForm();
 changeView();

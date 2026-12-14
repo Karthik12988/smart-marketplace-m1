@@ -1,6 +1,6 @@
 # Smart Marketplace Search and Real-Time Analytics System
 
-Milestone M2 for Algorithm Engineering for Data Systems (26CS5206E), covering Sessions 1–12. The local prototype adds versioned inventory, exact range totals, description substring lookup, category paths, and historical event queries to the M1 catalogue and benchmark tools. All demo records are synthetic.
+Milestone M3 for Algorithm Engineering for Data Systems (26CS5206E), covering Sessions 1–18. The local prototype includes the M1 catalogue and benchmarks, the M2 exact services, and the M3 approximate analytics and duplicate review. All demo records are synthetic.
 
 ## Run locally
 
@@ -11,6 +11,14 @@ python app.py
 ```
 
 If port 8765 is busy, run `python app.py --port 8766` and open `http://127.0.0.1:8766`. Press Ctrl+C in the server terminal to stop it. The prototype uses only the Python standard library. [Open the marketplace on port 8765.](http://127.0.0.1:8765)
+
+## Walk through M3
+
+Choose a catalogue and open **Approximate analytics**. [Open the M3 dashboard](http://127.0.0.1:8765/#probabilistic) · [Dashboard screenshot](evidence/m3-dashboard.png)
+
+1. In **Analytics replay**, run the synthetic visitor, search, latency, and product-view stream. Compare estimated unique visitors, search frequencies, latency percentiles, and frequent products with their exact references. Change the event count, query, or seed, then open **Sketch settings** to vary HyperLogLog precision, Count-Min epsilon and delta, t-digest compression, and the heavy-hitter counter budget.
+2. In **Membership checks**, try a product ID such as `P00001`, or leave the field blank for a mixed batch. Change the target false-positive percentage and compare the estimated risk, observed false positives, and exact lookups skipped. CSV import uses the Bloom filter to gate exact duplicate-ID checks.
+3. In **Near-duplicate review**, compare MinHash/LSH and SimHash candidates on the labelled fixture or on a batch of up to 120 products starting at a selected catalogue position. Adjust the exact Jaccard cutoff and SimHash Hamming distance to see which candidates pass review and which reference pairs the filters miss.
 
 ## Walk through M2
 
@@ -38,10 +46,13 @@ The CSV import expects `id,title,description,category,price,stock,version`. Down
 python verify.py
 python benchmarks.py
 python m2_evidence.py
+python m3_evidence.py
 ```
 
-Verification exercises the M1 and M2 acceptance checks. The M1 benchmark records its settings, runtime, hardware and measurements. Use `python benchmarks.py --help` for custom sizes, repetitions and output location. [M1 measured benchmark](evidence/benchmark.json)
+Verification exercises the M1, M2, and M3 acceptance checks. The M1 benchmark records its settings, runtime, hardware and measurements. Use `python benchmarks.py --help` for custom sizes, repetitions and output location. [M1 measured benchmark](evidence/benchmark.json)
 
 The M2 evidence command regenerates the exact-service fixtures, expected and observed results, timing comparisons, and guided algorithm traces. [M2 evidence JSON](evidence/m2.json)
 
-The session notes document the fixtures, model assumptions, and viva questions. [M1 Sessions 1–6](evidence/session-notes.md) · [M2 Sessions 7–12](evidence/m2-notes.md)
+The M3 evidence command regenerates the seeded comparisons, guided traces, and memory and error measurements for the approximate services. [M3 evidence JSON](evidence/m3.json)
+
+The session notes document the fixtures, model assumptions, and viva questions. [M1 Sessions 1–6](evidence/session-notes.md) · [M2 Sessions 7–12](evidence/m2-notes.md) · [M3 Sessions 13–18](evidence/m3-notes.md)

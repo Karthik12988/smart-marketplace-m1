@@ -1,0 +1,5746 @@
+{
+  "milestone": "M3",
+  "sessions": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "verified": true,
+  "guarantees": {
+    "membership": "A standard Bloom filter has no false negatives after valid inserts. False positives are possible.",
+    "visitors": "HyperLogLog cardinality error is statistical. Compatible sketches merge by register maxima.",
+    "frequency": "For nonnegative updates, Count-Min estimates are at least exact counts. The additive bound is probabilistic.",
+    "latency": "t-digest errors are measured against exact linear quantiles in this replay.",
+    "near_duplicates": "Candidate precision and recall are empirical. Each proposed match uses exact Jaccard.",
+    "heavy_hitters": "Misra–Gries and Space-Saving tracked count intervals and frequent-item inclusion follow deterministic bounds."
+  },
+  "membership": {
+    "verified": true,
+    "rows": [
+      {
+        "seed": 37,
+        "target_fpr": 0.05,
+        "absent_candidates": 5000,
+        "known": 300,
+        "candidates": 5020,
+        "expected_positives": 20,
+        "true_positives": 20,
+        "true_negatives": 4736,
+        "false_positives": 264,
+        "false_negatives": 0,
+        "exact_checks": 284,
+        "saved_checks": 4736,
+        "observed_fpr": 0.0528,
+        "expected_fpr": 0.049779193056643856,
+        "memory_bytes": 235,
+        "bits": 1877,
+        "hashes": 4,
+        "verified": true
+      },
+      {
+        "seed": 41,
+        "target_fpr": 0.01,
+        "absent_candidates": 5000,
+        "known": 300,
+        "candidates": 5020,
+        "expected_positives": 20,
+        "true_positives": 20,
+        "true_negatives": 4939,
+        "false_positives": 61,
+        "false_negatives": 0,
+        "exact_checks": 81,
+        "saved_checks": 4939,
+        "observed_fpr": 0.0122,
+        "expected_fpr": 0.009981623914324033,
+        "memory_bytes": 360,
+        "bits": 2879,
+        "hashes": 7,
+        "verified": true
+      },
+      {
+        "seed": 53,
+        "target_fpr": 0.01,
+        "absent_candidates": 5000,
+        "known": 2000,
+        "candidates": 5020,
+        "expected_positives": 20,
+        "true_positives": 20,
+        "true_negatives": 4961,
+        "false_positives": 39,
+        "false_negatives": 0,
+        "exact_checks": 59,
+        "saved_checks": 4961,
+        "observed_fpr": 0.0078,
+        "expected_fpr": 0.009947894548011175,
+        "memory_bytes": 2401,
+        "bits": 19207,
+        "hashes": 7,
+        "verified": true
+      },
+      {
+        "seed": 61,
+        "target_fpr": 0.01,
+        "absent_candidates": 5000,
+        "known": 5000,
+        "candidates": 5020,
+        "expected_positives": 20,
+        "true_positives": 20,
+        "true_negatives": 4949,
+        "false_positives": 51,
+        "false_negatives": 0,
+        "exact_checks": 71,
+        "saved_checks": 4949,
+        "observed_fpr": 0.0102,
+        "expected_fpr": 0.009995812066562356,
+        "memory_bytes": 5997,
+        "bits": 47969,
+        "hashes": 7,
+        "verified": true
+      }
+    ],
+    "scalable": {
+      "fixture": "Insert 71 IDs in order into layers with doubling capacities 16, 32 and 64.",
+      "budget": 0.01,
+      "layers": [
+        {
+          "layer": 1,
+          "capacity": 16,
+          "inserted": 16,
+          "budget": 0.005,
+          "memory_bytes": 23,
+          "all_inserted_found": true
+        },
+        {
+          "layer": 2,
+          "capacity": 32,
+          "inserted": 32,
+          "budget": 0.0025,
+          "memory_bytes": 51,
+          "all_inserted_found": true
+        },
+        {
+          "layer": 3,
+          "capacity": 64,
+          "inserted": 23,
+          "budget": 0.00125,
+          "memory_bytes": 114,
+          "all_inserted_found": true
+        }
+      ],
+      "combined_fpr_bound": 0.0070721624997151945,
+      "verified": true,
+      "interpretation": "Query all layers with OR. Sum the per-layer modeled risks for a union bound."
+    },
+    "counting": {
+      "positions": {
+        "A": [
+          1,
+          3
+        ],
+        "B": [
+          1,
+          5
+        ]
+      },
+      "operation": "Delete one confirmed insertion of A.",
+      "counters_before": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "counters_after": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "ordinary_bits_after": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "counting_a_maybe": false,
+      "counting_b_maybe": true,
+      "ordinary_b_maybe": false,
+      "verified": true,
+      "interpretation": "A and B share index 1. Decrement counters for a confirmed outstanding insertion if its counts stayed within counter capacity."
+    },
+    "cuckoo": {
+      "fingerprints": {
+        "A": 1,
+        "B": 2,
+        "C": 3
+      },
+      "primary": {
+        "A": 0,
+        "B": 2,
+        "C": 0
+      },
+      "xor_masks": {
+        "1": 1,
+        "2": 1,
+        "3": 2
+      },
+      "steps": [
+        {
+          "operation": "Insert A into bucket 0.",
+          "buckets": [
+            1,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "operation": "Insert B into bucket 2.",
+          "buckets": [
+            1,
+            null,
+            2,
+            null
+          ]
+        },
+        {
+          "operation": "Both candidates were occupied. Insert C into bucket 0 and evict A.",
+          "buckets": [
+            3,
+            null,
+            2,
+            null
+          ]
+        },
+        {
+          "operation": "Move A into its alternate bucket 1.",
+          "buckets": [
+            3,
+            1,
+            2,
+            null
+          ]
+        },
+        {
+          "operation": "Delete the confirmed fingerprint for B from bucket 2.",
+          "buckets": [
+            3,
+            1,
+            null,
+            null
+          ]
+        }
+      ],
+      "verified": true,
+      "interpretation": "This fixture uses distinct fingerprints. In a real filter, verify an insertion before removal to avoid deleting an unrelated matching fingerprint."
+    },
+    "interpretation": "Bit-array payload excludes object overhead. The modeled false-positive rate uses uniform hashes and the known distinct insert count. Exact oracles are measured separately from gated lookups."
+  },
+  "visitors": {
+    "verified": true,
+    "rows": [
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0078948459609032,
+        "relative_error": 0.007894845960903174,
+        "precision": 6,
+        "seed": 19,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 63,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0078948459609032,
+        "relative_error": 0.007894845960903174,
+        "precision": 6,
+        "seed": 42,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 63,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0078948459609032,
+        "relative_error": 0.007894845960903174,
+        "precision": 6,
+        "seed": 97,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 63,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0019582262108966,
+        "relative_error": 0.0019582262108965853,
+        "precision": 8,
+        "seed": 19,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 255,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0019582262108966,
+        "relative_error": 0.0019582262108965853,
+        "precision": 8,
+        "seed": 42,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 255,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0019582262108966,
+        "relative_error": 0.0019582262108965853,
+        "precision": 8,
+        "seed": 97,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 255,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0004885993744506,
+        "relative_error": 0.0004885993744505601,
+        "precision": 10,
+        "seed": 19,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 1023,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0004885993744506,
+        "relative_error": 0.0004885993744505601,
+        "precision": 10,
+        "seed": 42,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 1023,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 2,
+        "exact": 1,
+        "estimate": 1.0004885993744506,
+        "relative_error": 0.0004885993744505601,
+        "precision": 10,
+        "seed": 97,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 1023,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 1
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.0725900279270824,
+        "relative_error": 0.02419667597569412,
+        "precision": 6,
+        "seed": 19,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 61,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.0725900279270824,
+        "relative_error": 0.02419667597569412,
+        "precision": 6,
+        "seed": 42,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 61,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.0725900279270824,
+        "relative_error": 0.02419667597569412,
+        "precision": 6,
+        "seed": 97,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 61,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.017716672522796,
+        "relative_error": 0.005905557507598728,
+        "precision": 8,
+        "seed": 19,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 253,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.017716672522796,
+        "relative_error": 0.005905557507598728,
+        "precision": 8,
+        "seed": 42,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 253,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.017716672522796,
+        "relative_error": 0.005905557507598728,
+        "precision": 8,
+        "seed": 97,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 253,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.004403133222472,
+        "relative_error": 0.0014677110741573667,
+        "precision": 10,
+        "seed": 19,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 1021,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.004403133222472,
+        "relative_error": 0.0014677110741573667,
+        "precision": 10,
+        "seed": 42,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 1021,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 4,
+        "exact": 3,
+        "estimate": 3.004403133222472,
+        "relative_error": 0.0014677110741573667,
+        "precision": 10,
+        "seed": 97,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 1021,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 3
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 30.08023227172708,
+        "relative_error": 0.059992741508528735,
+        "precision": 6,
+        "seed": 19,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 40,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 36.823305273827955,
+        "relative_error": 0.1507282898071236,
+        "precision": 6,
+        "seed": 42,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 36,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 33.36300311253031,
+        "relative_error": 0.042593847266572116,
+        "precision": 6,
+        "seed": 97,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 38,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 31.908465973062807,
+        "relative_error": 0.002860438341787286,
+        "precision": 8,
+        "seed": 19,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 226,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 33.043722822436436,
+        "relative_error": 0.03261633820113863,
+        "precision": 8,
+        "seed": 42,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 225,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 31.908465973062807,
+        "relative_error": 0.002860438341787286,
+        "precision": 8,
+        "seed": 97,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 226,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 32.5106670741302,
+        "relative_error": 0.01595834606656865,
+        "precision": 10,
+        "seed": 19,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 992,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 32.5106670741302,
+        "relative_error": 0.01595834606656865,
+        "precision": 10,
+        "seed": 42,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 992,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 43,
+        "exact": 32,
+        "estimate": 32.5106670741302,
+        "relative_error": 0.01595834606656865,
+        "precision": 10,
+        "seed": 97,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 992,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 32
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 555.8173049857483,
+        "relative_error": 0.08558067380028955,
+        "precision": 6,
+        "seed": 19,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 584.8680373684728,
+        "relative_error": 0.14232038548529835,
+        "precision": 6,
+        "seed": 42,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 515.6513847754464,
+        "relative_error": 0.007131610889543838,
+        "precision": 6,
+        "seed": 97,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 502.1845775420038,
+        "relative_error": 0.019170746988273812,
+        "precision": 8,
+        "seed": 19,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 36,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 488.3433688968132,
+        "relative_error": 0.046204357623411685,
+        "precision": 8,
+        "seed": 42,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 38,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 524.459490051349,
+        "relative_error": 0.02433494150654103,
+        "precision": 8,
+        "seed": 97,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 33,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 507.20915172354603,
+        "relative_error": 0.009357125539949163,
+        "precision": 10,
+        "seed": 19,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 624,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 513.7943834217634,
+        "relative_error": 0.0035046551206316945,
+        "precision": 10,
+        "seed": 42,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 620,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 683,
+        "exact": 512,
+        "estimate": 518.7612484547228,
+        "relative_error": 0.013205563388130503,
+        "precision": 10,
+        "seed": 97,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 617,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 512
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 3565.9285450048715,
+        "relative_error": 0.12941197631717005,
+        "precision": 6,
+        "seed": 19,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 3983.605540522438,
+        "relative_error": 0.02744005358338919,
+        "precision": 6,
+        "seed": 42,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 4305.899056651583,
+        "relative_error": 0.05124488687782791,
+        "precision": 6,
+        "seed": 97,
+        "registers": 64,
+        "memory_bytes": 64,
+        "expected_relative_error": 0.13,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 3836.324461315274,
+        "relative_error": 0.06339734831170063,
+        "precision": 8,
+        "seed": 19,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 4104.858699919246,
+        "relative_error": 0.0021627685349721038,
+        "precision": 8,
+        "seed": 42,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 4111.434474182112,
+        "relative_error": 0.003768182173367274,
+        "precision": 8,
+        "seed": 97,
+        "registers": 256,
+        "memory_bytes": 256,
+        "expected_relative_error": 0.065,
+        "empty_registers": 0,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 3915.873283463675,
+        "relative_error": 0.04397624915437626,
+        "precision": 10,
+        "seed": 19,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 17,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 4078.4925801488016,
+        "relative_error": 0.0042742724246089825,
+        "precision": 10,
+        "seed": 42,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 17,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      },
+      {
+        "events": 5462,
+        "exact": 4096,
+        "estimate": 4112.096409708559,
+        "relative_error": 0.003929787526503636,
+        "precision": 10,
+        "seed": 97,
+        "registers": 1024,
+        "memory_bytes": 1024,
+        "expected_relative_error": 0.0325,
+        "empty_registers": 17,
+        "merge_matches": true,
+        "verified": true,
+        "expected_exact": 4096
+      }
+    ],
+    "tiny_repeated": {
+      "events": 6,
+      "exact": 1,
+      "estimate": 1.0326163382011386,
+      "relative_error": 0.03261633820113863,
+      "precision": 4,
+      "seed": 42,
+      "registers": 16,
+      "memory_bytes": 16,
+      "expected_relative_error": 0.26,
+      "empty_registers": 15,
+      "merge_matches": true,
+      "verified": true,
+      "estimate_with_one_event": 1.0326163382011386,
+      "empty_estimate": 0.0
+    },
+    "merge": {
+      "events": 8,
+      "exact": 5,
+      "estimate": 5.049473369031315,
+      "relative_error": 0.009894673806262943,
+      "precision": 8,
+      "seed": 42,
+      "registers": 256,
+      "memory_bytes": 256,
+      "expected_relative_error": 0.065,
+      "empty_registers": 251,
+      "merge_matches": true,
+      "verified": true,
+      "incompatible_rejected": [
+        {
+          "precision": 7,
+          "seed": 42
+        },
+        {
+          "precision": 8,
+          "seed": 9
+        }
+      ]
+    },
+    "register_trace": [
+      {
+        "id": "visitor-000001",
+        "register": 1,
+        "rank": 1,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "visitor-000017",
+        "register": 13,
+        "rank": 5,
+        "before": 0,
+        "after": 5
+      },
+      {
+        "id": "visitor-000001",
+        "register": 1,
+        "rank": 1,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "visitor-000022",
+        "register": 1,
+        "rank": 1,
+        "before": 1,
+        "after": 1
+      }
+    ],
+    "interpretation": "Raw estimates use the harmonic mean of register powers. Linear counting uses empty registers for small cardinalities. The asymptotic relative standard error 1.04/sqrt(registers) describes sampling variation. Merge takes registerwise maxima with matching precision and seed."
+  },
+  "frequency": {
+    "verified": true,
+    "collision": {
+      "verified": true,
+      "total": 101,
+      "distinct": 2,
+      "width": 3,
+      "depth": 1,
+      "epsilon": 0.95,
+      "delta": 0.5,
+      "seed": 42,
+      "error_bound": 95.94999999999999,
+      "max_error": 100,
+      "within_bound": 1,
+      "probe": {
+        "key": "rare query 7",
+        "exact": 1,
+        "estimate": 101,
+        "error": 100
+      },
+      "memory_bytes": 373,
+      "exact_memory_bytes": 363,
+      "counter_bytes": 24,
+      "rows": [
+        {
+          "key": "gaming laptop",
+          "exact": 100,
+          "estimate": 101,
+          "error": 1
+        },
+        {
+          "key": "rare query 7",
+          "exact": 1,
+          "estimate": 101,
+          "error": 100
+        }
+      ],
+      "trace": [
+        {
+          "key": "gaming laptop",
+          "count": 100,
+          "columns": [
+            1
+          ],
+          "counters": [
+            100
+          ],
+          "estimate": 100
+        },
+        {
+          "key": "rare query 7",
+          "count": 1,
+          "columns": [
+            1
+          ],
+          "counters": [
+            101
+          ],
+          "estimate": 101
+        }
+      ]
+    },
+    "comparisons": [
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 525,
+        "width": 14,
+        "depth": 3,
+        "epsilon": 0.2,
+        "delta": 0.1,
+        "seed": 42,
+        "error_bound": 819.2,
+        "max_error": 1073,
+        "within_bound": 524,
+        "probe": null,
+        "memory_bytes": 935,
+        "exact_memory_bytes": 40235,
+        "counter_bytes": 336,
+        "rows": [
+          {
+            "key": "laptop",
+            "exact": 995,
+            "estimate": 1076,
+            "error": 81
+          },
+          {
+            "key": "phone",
+            "exact": 790,
+            "estimate": 854,
+            "error": 64
+          },
+          {
+            "key": "monitor",
+            "exact": 594,
+            "estimate": 678,
+            "error": 84
+          },
+          {
+            "key": "wireless headphones",
+            "exact": 375,
+            "estimate": 460,
+            "error": 85
+          },
+          {
+            "key": "USB-C hub",
+            "exact": 205,
+            "estimate": 269,
+            "error": 64
+          },
+          {
+            "key": "query 0516",
+            "exact": 9,
+            "estimate": 91,
+            "error": 82
+          },
+          {
+            "key": "query 0179",
+            "exact": 8,
+            "estimate": 75,
+            "error": 67
+          },
+          {
+            "key": "query 0493",
+            "exact": 7,
+            "estimate": 71,
+            "error": 64
+          },
+          {
+            "key": "query 0055",
+            "exact": 6,
+            "estimate": 75,
+            "error": 69
+          },
+          {
+            "key": "query 0057",
+            "exact": 6,
+            "estimate": 86,
+            "error": 80
+          },
+          {
+            "key": "query 0157",
+            "exact": 6,
+            "estimate": 71,
+            "error": 65
+          },
+          {
+            "key": "query 0275",
+            "exact": 6,
+            "estimate": 98,
+            "error": 92
+          },
+          {
+            "key": "query 0306",
+            "exact": 6,
+            "estimate": 87,
+            "error": 81
+          },
+          {
+            "key": "query 0331",
+            "exact": 6,
+            "estimate": 68,
+            "error": 62
+          },
+          {
+            "key": "query 0009",
+            "exact": 5,
+            "estimate": 74,
+            "error": 69
+          }
+        ]
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 525,
+        "width": 55,
+        "depth": 3,
+        "epsilon": 0.05,
+        "delta": 0.1,
+        "seed": 42,
+        "error_bound": 204.8,
+        "max_error": 33,
+        "within_bound": 525,
+        "probe": null,
+        "memory_bytes": 1919,
+        "exact_memory_bytes": 40235,
+        "counter_bytes": 1320,
+        "rows": [
+          {
+            "key": "laptop",
+            "exact": 995,
+            "estimate": 1012,
+            "error": 17
+          },
+          {
+            "key": "phone",
+            "exact": 790,
+            "estimate": 794,
+            "error": 4
+          },
+          {
+            "key": "monitor",
+            "exact": 594,
+            "estimate": 603,
+            "error": 9
+          },
+          {
+            "key": "wireless headphones",
+            "exact": 375,
+            "estimate": 389,
+            "error": 14
+          },
+          {
+            "key": "USB-C hub",
+            "exact": 205,
+            "estimate": 217,
+            "error": 12
+          },
+          {
+            "key": "query 0516",
+            "exact": 9,
+            "estimate": 24,
+            "error": 15
+          },
+          {
+            "key": "query 0179",
+            "exact": 8,
+            "estimate": 21,
+            "error": 13
+          },
+          {
+            "key": "query 0493",
+            "exact": 7,
+            "estimate": 21,
+            "error": 14
+          },
+          {
+            "key": "query 0055",
+            "exact": 6,
+            "estimate": 27,
+            "error": 21
+          },
+          {
+            "key": "query 0057",
+            "exact": 6,
+            "estimate": 30,
+            "error": 24
+          },
+          {
+            "key": "query 0157",
+            "exact": 6,
+            "estimate": 10,
+            "error": 4
+          },
+          {
+            "key": "query 0275",
+            "exact": 6,
+            "estimate": 23,
+            "error": 17
+          },
+          {
+            "key": "query 0306",
+            "exact": 6,
+            "estimate": 12,
+            "error": 6
+          },
+          {
+            "key": "query 0331",
+            "exact": 6,
+            "estimate": 19,
+            "error": 13
+          },
+          {
+            "key": "query 0009",
+            "exact": 5,
+            "estimate": 21,
+            "error": 16
+          }
+        ]
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 525,
+        "width": 55,
+        "depth": 5,
+        "epsilon": 0.05,
+        "delta": 0.01,
+        "seed": 42,
+        "error_bound": 204.8,
+        "max_error": 25,
+        "within_bound": 525,
+        "probe": null,
+        "memory_bytes": 3113,
+        "exact_memory_bytes": 40235,
+        "counter_bytes": 2200,
+        "rows": [
+          {
+            "key": "laptop",
+            "exact": 995,
+            "estimate": 1012,
+            "error": 17
+          },
+          {
+            "key": "phone",
+            "exact": 790,
+            "estimate": 794,
+            "error": 4
+          },
+          {
+            "key": "monitor",
+            "exact": 594,
+            "estimate": 603,
+            "error": 9
+          },
+          {
+            "key": "wireless headphones",
+            "exact": 375,
+            "estimate": 384,
+            "error": 9
+          },
+          {
+            "key": "USB-C hub",
+            "exact": 205,
+            "estimate": 215,
+            "error": 10
+          },
+          {
+            "key": "query 0516",
+            "exact": 9,
+            "estimate": 16,
+            "error": 7
+          },
+          {
+            "key": "query 0179",
+            "exact": 8,
+            "estimate": 13,
+            "error": 5
+          },
+          {
+            "key": "query 0493",
+            "exact": 7,
+            "estimate": 20,
+            "error": 13
+          },
+          {
+            "key": "query 0055",
+            "exact": 6,
+            "estimate": 20,
+            "error": 14
+          },
+          {
+            "key": "query 0057",
+            "exact": 6,
+            "estimate": 14,
+            "error": 8
+          },
+          {
+            "key": "query 0157",
+            "exact": 6,
+            "estimate": 10,
+            "error": 4
+          },
+          {
+            "key": "query 0275",
+            "exact": 6,
+            "estimate": 23,
+            "error": 17
+          },
+          {
+            "key": "query 0306",
+            "exact": 6,
+            "estimate": 12,
+            "error": 6
+          },
+          {
+            "key": "query 0331",
+            "exact": 6,
+            "estimate": 19,
+            "error": 13
+          },
+          {
+            "key": "query 0009",
+            "exact": 5,
+            "estimate": 21,
+            "error": 16
+          }
+        ]
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 525,
+        "width": 136,
+        "depth": 5,
+        "epsilon": 0.02,
+        "delta": 0.01,
+        "seed": 42,
+        "error_bound": 81.92,
+        "max_error": 13,
+        "within_bound": 525,
+        "probe": null,
+        "memory_bytes": 6353,
+        "exact_memory_bytes": 40235,
+        "counter_bytes": 5440,
+        "rows": [
+          {
+            "key": "laptop",
+            "exact": 995,
+            "estimate": 998,
+            "error": 3
+          },
+          {
+            "key": "phone",
+            "exact": 790,
+            "estimate": 796,
+            "error": 6
+          },
+          {
+            "key": "monitor",
+            "exact": 594,
+            "estimate": 594,
+            "error": 0
+          },
+          {
+            "key": "wireless headphones",
+            "exact": 375,
+            "estimate": 379,
+            "error": 4
+          },
+          {
+            "key": "USB-C hub",
+            "exact": 205,
+            "estimate": 209,
+            "error": 4
+          },
+          {
+            "key": "query 0516",
+            "exact": 9,
+            "estimate": 10,
+            "error": 1
+          },
+          {
+            "key": "query 0179",
+            "exact": 8,
+            "estimate": 12,
+            "error": 4
+          },
+          {
+            "key": "query 0493",
+            "exact": 7,
+            "estimate": 10,
+            "error": 3
+          },
+          {
+            "key": "query 0055",
+            "exact": 6,
+            "estimate": 7,
+            "error": 1
+          },
+          {
+            "key": "query 0057",
+            "exact": 6,
+            "estimate": 9,
+            "error": 3
+          },
+          {
+            "key": "query 0157",
+            "exact": 6,
+            "estimate": 8,
+            "error": 2
+          },
+          {
+            "key": "query 0275",
+            "exact": 6,
+            "estimate": 7,
+            "error": 1
+          },
+          {
+            "key": "query 0306",
+            "exact": 6,
+            "estimate": 13,
+            "error": 7
+          },
+          {
+            "key": "query 0331",
+            "exact": 6,
+            "estimate": 8,
+            "error": 2
+          },
+          {
+            "key": "query 0009",
+            "exact": 5,
+            "estimate": 8,
+            "error": 3
+          }
+        ]
+      }
+    ],
+    "seed": 42,
+    "assumption": "For each queried key, with independent uniform row hashes and nonnegative updates, overestimation is at most epsilon times total updates with probability at least 1−delta. The fixed seed is reproducible. Bound coverage here is empirical across observed keys.",
+    "memory_scope": "Estimated Python retained storage of counter rows and their keys versus the exact count map."
+  },
+  "latency": {
+    "verified": true,
+    "fixture": {
+      "verified": true,
+      "total": 7,
+      "compression": 50,
+      "centroids": 7,
+      "memory_bytes": 756,
+      "exact_memory_bytes": 288,
+      "buffer_limit": 200,
+      "peak_buffer": 7,
+      "mean": 23.571428571428573,
+      "rows": [
+        {
+          "quantile": 0.5,
+          "label": "p50",
+          "exact": 3.0,
+          "estimate": 3.0,
+          "value_error": 0.0,
+          "rank_error": 0.0
+        },
+        {
+          "quantile": 0.95,
+          "label": "p95",
+          "exact": 84.99999999999997,
+          "estimate": 84.99999999999997,
+          "value_error": 0.0,
+          "rank_error": 0.0
+        },
+        {
+          "quantile": 0.99,
+          "label": "p99",
+          "exact": 96.99999999999997,
+          "estimate": 96.99999999999997,
+          "value_error": 0.0,
+          "rank_error": 0.0
+        }
+      ],
+      "values": [
+        1,
+        1,
+        2,
+        3,
+        8,
+        50,
+        100
+      ],
+      "expected": [
+        3.0,
+        85.0,
+        97.0
+      ]
+    },
+    "comparisons": [
+      {
+        "verified": true,
+        "total": 4096,
+        "compression": 15,
+        "centroids": 18,
+        "memory_bytes": 2152,
+        "exact_memory_bytes": 131352,
+        "buffer_limit": 60,
+        "peak_buffer": 60,
+        "mean": 49.42904052734375,
+        "rows": [
+          {
+            "quantile": 0.5,
+            "label": "p50",
+            "exact": 24.9,
+            "estimate": 24.985669992960933,
+            "value_error": 0.08566999296093414,
+            "rank_error": 0.002702563930669939
+          },
+          {
+            "quantile": 0.95,
+            "label": "p95",
+            "exact": 218.0825,
+            "estimate": 219.74285887681168,
+            "value_error": 1.6603588768116708,
+            "rank_error": 0.0002498076385886917
+          },
+          {
+            "quantile": 0.99,
+            "label": "p99",
+            "exact": 600.5490000000001,
+            "estimate": 644.3540883838396,
+            "value_error": 43.80508838383946,
+            "rank_error": 0.0020535090476516997
+          }
+        ]
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "compression": 30,
+        "centroids": 36,
+        "memory_bytes": 4024,
+        "exact_memory_bytes": 131352,
+        "buffer_limit": 120,
+        "peak_buffer": 120,
+        "mean": 49.42904052734375,
+        "rows": [
+          {
+            "quantile": 0.5,
+            "label": "p50",
+            "exact": 24.9,
+            "estimate": 24.957545205652714,
+            "value_error": 0.05754520565271548,
+            "rank_error": 0.0010389549609942314
+          },
+          {
+            "quantile": 0.95,
+            "label": "p95",
+            "exact": 218.0825,
+            "estimate": 213.51426942376617,
+            "value_error": -4.568230576233844,
+            "rank_error": 0.0010782338805788512
+          },
+          {
+            "quantile": 0.99,
+            "label": "p99",
+            "exact": 600.5490000000001,
+            "estimate": 615.8717205528856,
+            "value_error": 15.322720552885471,
+            "rank_error": 0.0014415253489276924
+          }
+        ]
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "compression": 60,
+        "centroids": 75,
+        "memory_bytes": 7736,
+        "exact_memory_bytes": 131352,
+        "buffer_limit": 240,
+        "peak_buffer": 240,
+        "mean": 49.42904052734375,
+        "rows": [
+          {
+            "quantile": 0.5,
+            "label": "p50",
+            "exact": 24.9,
+            "estimate": 24.94527152132893,
+            "value_error": 0.04527152132893164,
+            "rank_error": 0.000495031045883567
+          },
+          {
+            "quantile": 0.95,
+            "label": "p95",
+            "exact": 218.0825,
+            "estimate": 215.39967161914177,
+            "value_error": -2.68282838085824,
+            "rank_error": 0.00034713861690832475
+          },
+          {
+            "quantile": 0.99,
+            "label": "p99",
+            "exact": 600.5490000000001,
+            "estimate": 600.068105654763,
+            "value_error": -0.4808943452370613,
+            "rank_error": 2.294214464599973e-05
+          }
+        ]
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "compression": 120,
+        "centroids": 148,
+        "memory_bytes": 13372,
+        "exact_memory_bytes": 131352,
+        "buffer_limit": 480,
+        "peak_buffer": 480,
+        "mean": 49.42904052734375,
+        "rows": [
+          {
+            "quantile": 0.5,
+            "label": "p50",
+            "exact": 24.9,
+            "estimate": 24.923080776808327,
+            "value_error": 0.023080776808328096,
+            "rank_error": 0.0002630084054232519
+          },
+          {
+            "quantile": 0.95,
+            "label": "p95",
+            "exact": 218.0825,
+            "estimate": 217.23029857397506,
+            "value_error": -0.8522014260249478,
+            "rank_error": 0.00010152265518867112
+          },
+          {
+            "quantile": 0.99,
+            "label": "p99",
+            "exact": 600.5490000000001,
+            "estimate": 593.5320208333342,
+            "value_error": -7.016979166665919,
+            "rank_error": 0.0001748083206218122
+          }
+        ]
+      }
+    ],
+    "seed": 1616,
+    "rank_convention": "Exact quantiles use linear interpolation at q × (n−1). Rank error is the absolute position error divided by n−1, with zero error inside an equivalent-value tie interval.",
+    "memory_scope": "Estimated retained centroid and buffer storage after compression versus the full sorted list.",
+    "assumption": "These are empirical errors on seeded simulated latencies. The buffer has four slots per compression unit."
+  },
+  "near_duplicates": {
+    "fixture": {
+      "documents": [
+        {
+          "id": "D01",
+          "description": "Lightweight laptop with 16GB memory and a backlit keyboard for work"
+        },
+        {
+          "id": "D02",
+          "description": "Lightweight laptop with 16GB memory and a backlit keyboard for work"
+        },
+        {
+          "id": "D03",
+          "description": "Lightweight laptop with 16GB memory and a backlit keyboard for work and study"
+        },
+        {
+          "id": "D04",
+          "description": "Lightweight laptop with 16GB memory and a compact keyboard for work"
+        },
+        {
+          "id": "D05",
+          "description": "Stainless steel insulated bottle with a leakproof cap"
+        },
+        {
+          "id": "D06",
+          "description": "Wireless headphones with noise cancellation and a soft travel case"
+        },
+        {
+          "id": "D07",
+          "description": "Wireless headphones with noise cancellation and a soft carry case"
+        },
+        {
+          "id": "D08",
+          "description": "Cotton canvas laptop sleeve with a zipper and padded lining"
+        }
+      ],
+      "labels": [
+        {
+          "left": "D01",
+          "right": "D02",
+          "relationship": "exact",
+          "shared": 10,
+          "union": 10
+        },
+        {
+          "left": "D01",
+          "right": "D03",
+          "relationship": "edited",
+          "shared": 10,
+          "union": 12
+        },
+        {
+          "left": "D01",
+          "right": "D04",
+          "relationship": "edited",
+          "shared": 8,
+          "union": 12
+        },
+        {
+          "left": "D06",
+          "right": "D07",
+          "relationship": "edited",
+          "shared": 7,
+          "union": 11
+        },
+        {
+          "left": "D01",
+          "right": "D05",
+          "relationship": "unrelated",
+          "shared": 0,
+          "union": 17
+        }
+      ]
+    },
+    "reference": {
+      "documents": 8,
+      "threshold": 0.55,
+      "hamming_threshold": 12,
+      "exact_pairs": 7,
+      "reviewed_pairs": 5,
+      "pairs": [
+        {
+          "left": "D01",
+          "right": "D02",
+          "similarity": 1.0,
+          "minhash": 1.0,
+          "hamming": 0,
+          "lsh": true,
+          "simhash": true,
+          "exact_match": true,
+          "accepted": true
+        },
+        {
+          "left": "D01",
+          "right": "D03",
+          "similarity": 0.8333333333333334,
+          "minhash": 0.7,
+          "hamming": 5,
+          "lsh": true,
+          "simhash": true,
+          "exact_match": true,
+          "accepted": true
+        },
+        {
+          "left": "D02",
+          "right": "D03",
+          "similarity": 0.8333333333333334,
+          "minhash": 0.7,
+          "hamming": 5,
+          "lsh": true,
+          "simhash": true,
+          "exact_match": true,
+          "accepted": true
+        },
+        {
+          "left": "D01",
+          "right": "D04",
+          "similarity": 0.6666666666666666,
+          "minhash": 0.6333333333333333,
+          "hamming": 10,
+          "lsh": true,
+          "simhash": true,
+          "exact_match": true,
+          "accepted": true
+        },
+        {
+          "left": "D02",
+          "right": "D04",
+          "similarity": 0.6666666666666666,
+          "minhash": 0.6333333333333333,
+          "hamming": 10,
+          "lsh": true,
+          "simhash": true,
+          "exact_match": true,
+          "accepted": true
+        },
+        {
+          "left": "D06",
+          "right": "D07",
+          "similarity": 0.6363636363636364,
+          "minhash": 0.55,
+          "hamming": 15,
+          "lsh": false,
+          "simhash": false,
+          "exact_match": true,
+          "accepted": false
+        },
+        {
+          "left": "D03",
+          "right": "D04",
+          "similarity": 0.5714285714285714,
+          "minhash": 0.4666666666666667,
+          "hamming": 13,
+          "lsh": false,
+          "simhash": false,
+          "exact_match": true,
+          "accepted": false
+        }
+      ],
+      "pair_rows_total": 7,
+      "preview_limit": 40,
+      "methods": {
+        "lsh": {
+          "candidates": 5,
+          "reviewed": 5,
+          "accepted": 5,
+          "precision": 1.0,
+          "recall": 0.7142857142857143,
+          "false_positives": 0,
+          "misses": 2
+        },
+        "simhash": {
+          "candidates": 5,
+          "reviewed": 5,
+          "accepted": 5,
+          "precision": 1.0,
+          "recall": 0.7142857142857143,
+          "false_positives": 0,
+          "misses": 2
+        }
+      },
+      "settings": {
+        "seed": 1729,
+        "minhash_components": 60,
+        "lsh_bands": 15,
+        "rows_per_band": 4,
+        "simhash_bits": 64,
+        "shingling": "Unique case-folded word bigrams with single-word fallback. Two empty shingle sets have Jaccard 1.",
+        "minhash": "Each component minimizes an independent pseudorandom ranking from SHAKE-256 output.",
+        "simhash": "Each distinct shingle casts one vote per bit. Ties produce zero. All sample pairs are evaluated by Hamming distance.",
+        "review": "A candidate is accepted only when its exact Jaccard score meets the threshold. No catalogue records are modified."
+      },
+      "verified": true
+    },
+    "labelled_pairs": [
+      {
+        "left": "D01",
+        "right": "D02",
+        "relationship": "exact",
+        "shared": 10,
+        "union": 10,
+        "expected": 1.0,
+        "observed": 1.0,
+        "verified": true
+      },
+      {
+        "left": "D01",
+        "right": "D03",
+        "relationship": "edited",
+        "shared": 10,
+        "union": 12,
+        "expected": 0.8333333333333334,
+        "observed": 0.8333333333333334,
+        "verified": true
+      },
+      {
+        "left": "D01",
+        "right": "D04",
+        "relationship": "edited",
+        "shared": 8,
+        "union": 12,
+        "expected": 0.6666666666666666,
+        "observed": 0.6666666666666666,
+        "verified": true
+      },
+      {
+        "left": "D06",
+        "right": "D07",
+        "relationship": "edited",
+        "shared": 7,
+        "union": 11,
+        "expected": 0.6363636363636364,
+        "observed": 0.6363636363636364,
+        "verified": true
+      },
+      {
+        "left": "D01",
+        "right": "D05",
+        "relationship": "unrelated",
+        "shared": 0,
+        "union": 17,
+        "expected": 0.0,
+        "observed": 0.0,
+        "verified": true
+      }
+    ],
+    "threshold_sweep": [
+      {
+        "threshold": 0.4,
+        "hamming_threshold": 12,
+        "exact_pairs": 7,
+        "methods": {
+          "lsh": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          },
+          "simhash": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          }
+        },
+        "verified": true
+      },
+      {
+        "threshold": 0.55,
+        "hamming_threshold": 6,
+        "exact_pairs": 7,
+        "methods": {
+          "lsh": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          },
+          "simhash": {
+            "candidates": 3,
+            "reviewed": 3,
+            "accepted": 3,
+            "precision": 1.0,
+            "recall": 0.42857142857142855,
+            "false_positives": 0,
+            "misses": 4
+          }
+        },
+        "verified": true
+      },
+      {
+        "threshold": 0.55,
+        "hamming_threshold": 12,
+        "exact_pairs": 7,
+        "methods": {
+          "lsh": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          },
+          "simhash": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          }
+        },
+        "verified": true
+      },
+      {
+        "threshold": 0.55,
+        "hamming_threshold": 20,
+        "exact_pairs": 7,
+        "methods": {
+          "lsh": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          },
+          "simhash": {
+            "candidates": 7,
+            "reviewed": 7,
+            "accepted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "false_positives": 0,
+            "misses": 0
+          }
+        },
+        "verified": true
+      },
+      {
+        "threshold": 0.75,
+        "hamming_threshold": 12,
+        "exact_pairs": 3,
+        "methods": {
+          "lsh": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 3,
+            "precision": 0.6,
+            "recall": 1.0,
+            "false_positives": 2,
+            "misses": 0
+          },
+          "simhash": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 3,
+            "precision": 0.6,
+            "recall": 1.0,
+            "false_positives": 2,
+            "misses": 0
+          }
+        },
+        "verified": true
+      },
+      {
+        "threshold": 0.9,
+        "hamming_threshold": 12,
+        "exact_pairs": 1,
+        "methods": {
+          "lsh": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 1,
+            "precision": 0.2,
+            "recall": 1.0,
+            "false_positives": 4,
+            "misses": 0
+          },
+          "simhash": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 1,
+            "precision": 0.2,
+            "recall": 1.0,
+            "false_positives": 4,
+            "misses": 0
+          }
+        },
+        "verified": true
+      }
+    ],
+    "seeded_trials": [
+      {
+        "seed": 1729,
+        "threshold": 0.55,
+        "hamming_threshold": 12,
+        "exact_pairs": 7,
+        "methods": {
+          "lsh": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          },
+          "simhash": {
+            "candidates": 5,
+            "reviewed": 5,
+            "accepted": 5,
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "false_positives": 0,
+            "misses": 2
+          }
+        },
+        "verified": true
+      },
+      {
+        "seed": 1730,
+        "threshold": 0.55,
+        "hamming_threshold": 12,
+        "exact_pairs": 7,
+        "methods": {
+          "lsh": {
+            "candidates": 7,
+            "reviewed": 7,
+            "accepted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "false_positives": 0,
+            "misses": 0
+          },
+          "simhash": {
+            "candidates": 7,
+            "reviewed": 7,
+            "accepted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "false_positives": 0,
+            "misses": 0
+          }
+        },
+        "verified": true
+      },
+      {
+        "seed": 1731,
+        "threshold": 0.55,
+        "hamming_threshold": 12,
+        "exact_pairs": 7,
+        "methods": {
+          "lsh": {
+            "candidates": 6,
+            "reviewed": 6,
+            "accepted": 6,
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "false_positives": 0,
+            "misses": 1
+          },
+          "simhash": {
+            "candidates": 4,
+            "reviewed": 4,
+            "accepted": 4,
+            "precision": 1.0,
+            "recall": 0.5714285714285714,
+            "false_positives": 0,
+            "misses": 3
+          }
+        },
+        "verified": true
+      }
+    ],
+    "verified": true
+  },
+  "heavy_hitters": {
+    "verified": true,
+    "fixture": {
+      "verified": true,
+      "total": 11,
+      "distinct": 6,
+      "counters": 2,
+      "threshold": 3.6666666666666665,
+      "exact": [
+        {
+          "key": "A",
+          "exact": 5
+        },
+        {
+          "key": "B",
+          "exact": 2
+        },
+        {
+          "key": "C",
+          "exact": 1
+        },
+        {
+          "key": "D",
+          "exact": 1
+        },
+        {
+          "key": "E",
+          "exact": 1
+        },
+        {
+          "key": "F",
+          "exact": 1
+        }
+      ],
+      "exact_memory_bytes": 624,
+      "misra_gries": {
+        "verified": true,
+        "retained": 1,
+        "memory_bytes": 254,
+        "recall": 0.5,
+        "precision": 1.0,
+        "missing": [
+          "B"
+        ],
+        "missing_count": 1,
+        "max_abs_error": 3,
+        "threshold": 3.6666666666666665,
+        "rows": [
+          {
+            "key": "A",
+            "exact": 5,
+            "estimate": 2,
+            "error": -3,
+            "error_bound": 3
+          }
+        ],
+        "trace": [
+          {
+            "position": 4,
+            "key": "C",
+            "action": "decrement",
+            "removed": [
+              "B"
+            ],
+            "removed_count": 1,
+            "round": 1,
+            "remaining": {
+              "A": 1
+            }
+          },
+          {
+            "position": 7,
+            "key": "E",
+            "action": "decrement",
+            "removed": [
+              "D"
+            ],
+            "removed_count": 1,
+            "round": 2,
+            "remaining": {
+              "A": 1
+            }
+          },
+          {
+            "position": 10,
+            "key": "B",
+            "action": "decrement",
+            "removed": [
+              "F"
+            ],
+            "removed_count": 1,
+            "round": 3,
+            "remaining": {
+              "A": 1
+            }
+          }
+        ],
+        "decrements": 3,
+        "absent_error_bound": 3
+      },
+      "space_saving": {
+        "verified": true,
+        "retained": 2,
+        "memory_bytes": 464,
+        "recall": 0.5,
+        "precision": 0.5,
+        "missing": [
+          "B"
+        ],
+        "missing_count": 1,
+        "max_abs_error": 4,
+        "threshold": 5.5,
+        "rows": [
+          {
+            "key": "A",
+            "exact": 5,
+            "estimate": 6,
+            "error": 1,
+            "error_bound": 5
+          },
+          {
+            "key": "F",
+            "exact": 1,
+            "estimate": 5,
+            "error": 4,
+            "error_bound": 4
+          }
+        ],
+        "trace": [
+          {
+            "position": 4,
+            "key": "C",
+            "action": "replace",
+            "evicted": "B",
+            "inherited": 1,
+            "estimate": 2,
+            "error_bound": 1
+          },
+          {
+            "position": 5,
+            "key": "D",
+            "action": "replace",
+            "evicted": "A",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 6,
+            "key": "A",
+            "action": "replace",
+            "evicted": "C",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 7,
+            "key": "E",
+            "action": "replace",
+            "evicted": "A",
+            "inherited": 3,
+            "estimate": 4,
+            "error_bound": 3
+          },
+          {
+            "position": 8,
+            "key": "A",
+            "action": "replace",
+            "evicted": "D",
+            "inherited": 3,
+            "estimate": 4,
+            "error_bound": 3
+          },
+          {
+            "position": 9,
+            "key": "F",
+            "action": "replace",
+            "evicted": "A",
+            "inherited": 4,
+            "estimate": 5,
+            "error_bound": 4
+          },
+          {
+            "position": 10,
+            "key": "B",
+            "action": "replace",
+            "evicted": "E",
+            "inherited": 4,
+            "estimate": 5,
+            "error_bound": 4
+          },
+          {
+            "position": 11,
+            "key": "A",
+            "action": "replace",
+            "evicted": "B",
+            "inherited": 5,
+            "estimate": 6,
+            "error_bound": 5
+          }
+        ],
+        "replacements": 8,
+        "absent_error_bound": 5
+      },
+      "items": [
+        "A",
+        "B",
+        "A",
+        "C",
+        "D",
+        "A",
+        "E",
+        "A",
+        "F",
+        "B",
+        "A"
+      ]
+    },
+    "comparisons": [
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 527,
+        "counters": 4,
+        "threshold": 819.2,
+        "exact": [
+          {
+            "key": "P00001",
+            "exact": 813
+          },
+          {
+            "key": "P00005",
+            "exact": 729
+          },
+          {
+            "key": "P00010",
+            "exact": 519
+          },
+          {
+            "key": "P00033",
+            "exact": 401
+          },
+          {
+            "key": "P00035",
+            "exact": 283
+          },
+          {
+            "key": "P00048",
+            "exact": 168
+          },
+          {
+            "key": "P010341",
+            "exact": 8
+          },
+          {
+            "key": "P010175",
+            "exact": 7
+          },
+          {
+            "key": "P010573",
+            "exact": 7
+          },
+          {
+            "key": "P010215",
+            "exact": 6
+          },
+          {
+            "key": "P010222",
+            "exact": 6
+          },
+          {
+            "key": "P010260",
+            "exact": 6
+          },
+          {
+            "key": "P010421",
+            "exact": 6
+          },
+          {
+            "key": "P010432",
+            "exact": 6
+          },
+          {
+            "key": "P010569",
+            "exact": 6
+          }
+        ],
+        "exact_memory_bytes": 38754,
+        "misra_gries": {
+          "verified": true,
+          "retained": 3,
+          "memory_bytes": 409,
+          "recall": 0.5,
+          "precision": 0.6666666666666666,
+          "missing": [
+            "P00005",
+            "P00010"
+          ],
+          "missing_count": 2,
+          "max_abs_error": 790,
+          "threshold": 819.2,
+          "rows": [
+            {
+              "key": "P00001",
+              "exact": 813,
+              "estimate": 23,
+              "error": -790,
+              "error_bound": 814
+            },
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 2,
+              "error": -399,
+              "error_bound": 814
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 1,
+              "error": -167,
+              "error_bound": 814
+            }
+          ],
+          "trace": [
+            {
+              "position": 5,
+              "key": "P010365",
+              "action": "decrement",
+              "removed": [
+                "P00001",
+                "P00048",
+                "P010157",
+                "P010576"
+              ],
+              "removed_count": 4,
+              "round": 1,
+              "remaining": {}
+            },
+            {
+              "position": 11,
+              "key": "P00010",
+              "action": "decrement",
+              "removed": [
+                "P00005",
+                "P00033",
+                "P010341"
+              ],
+              "removed_count": 3,
+              "round": 2,
+              "remaining": {
+                "P00035": 1
+              }
+            },
+            {
+              "position": 16,
+              "key": "P010106",
+              "action": "decrement",
+              "removed": [
+                "P00005",
+                "P00010",
+                "P010038"
+              ],
+              "removed_count": 3,
+              "round": 3,
+              "remaining": {
+                "P00035": 1
+              }
+            },
+            {
+              "position": 22,
+              "key": "P010230",
+              "action": "decrement",
+              "removed": [
+                "P010092",
+                "P010493"
+              ],
+              "removed_count": 2,
+              "round": 4,
+              "remaining": {
+                "P00001": 1,
+                "P00035": 1
+              }
+            },
+            {
+              "position": 26,
+              "key": "P00010",
+              "action": "decrement",
+              "removed": [
+                "P00005",
+                "P00035",
+                "P010207"
+              ],
+              "removed_count": 3,
+              "round": 5,
+              "remaining": {
+                "P00001": 1
+              }
+            },
+            {
+              "position": 32,
+              "key": "P00035",
+              "action": "decrement",
+              "removed": [
+                "P00005",
+                "P010098",
+                "P010468"
+              ],
+              "removed_count": 3,
+              "round": 6,
+              "remaining": {
+                "P00001": 2
+              }
+            },
+            {
+              "position": 42,
+              "key": "P00035",
+              "action": "decrement",
+              "removed": [
+                "P010144",
+                "P010374"
+              ],
+              "removed_count": 2,
+              "round": 7,
+              "remaining": {
+                "P00005": 4,
+                "P00001": 3
+              }
+            },
+            {
+              "position": 47,
+              "key": "P010493",
+              "action": "decrement",
+              "removed": [
+                "P00048",
+                "P010202"
+              ],
+              "removed_count": 2,
+              "round": 8,
+              "remaining": {
+                "P00001": 4,
+                "P00005": 3
+              }
+            },
+            {
+              "position": 51,
+              "key": "P010348",
+              "action": "decrement",
+              "removed": [
+                "P00035",
+                "P010333"
+              ],
+              "removed_count": 2,
+              "round": 9,
+              "remaining": {
+                "P00001": 4,
+                "P00005": 2
+              }
+            },
+            {
+              "position": 60,
+              "key": "P010130",
+              "action": "decrement",
+              "removed": [
+                "P00035",
+                "P010478"
+              ],
+              "removed_count": 2,
+              "round": 10,
+              "remaining": {
+                "P00001": 5,
+                "P00005": 5
+              }
+            },
+            {
+              "position": 65,
+              "key": "P010351",
+              "action": "decrement",
+              "removed": [
+                "P00010",
+                "P010174"
+              ],
+              "removed_count": 2,
+              "round": 11,
+              "remaining": {
+                "P00001": 5,
+                "P00005": 5
+              }
+            },
+            {
+              "position": 71,
+              "key": "P010280",
+              "action": "decrement",
+              "removed": [
+                "P00035",
+                "P010378"
+              ],
+              "removed_count": 2,
+              "round": 12,
+              "remaining": {
+                "P00001": 6,
+                "P00005": 5
+              }
+            }
+          ],
+          "decrements": 814,
+          "absent_error_bound": 814
+        },
+        "space_saving": {
+          "verified": true,
+          "retained": 4,
+          "memory_bytes": 910,
+          "recall": 0.25,
+          "precision": 0.25,
+          "missing": [
+            "P00001",
+            "P00005",
+            "P00010"
+          ],
+          "missing_count": 3,
+          "max_abs_error": 1021,
+          "threshold": 1024.0,
+          "rows": [
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 1025,
+              "error": 624,
+              "error_bound": 1022
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 1024,
+              "error": 856,
+              "error_bound": 1022
+            },
+            {
+              "key": "P010060",
+              "exact": 3,
+              "estimate": 1024,
+              "error": 1021,
+              "error_bound": 1023
+            },
+            {
+              "key": "P010364",
+              "exact": 4,
+              "estimate": 1023,
+              "error": 1019,
+              "error_bound": 1022
+            }
+          ],
+          "trace": [
+            {
+              "position": 5,
+              "key": "P010365",
+              "action": "replace",
+              "evicted": "P00001",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 6,
+              "key": "P00035",
+              "action": "replace",
+              "evicted": "P00048",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 8,
+              "key": "P010341",
+              "action": "replace",
+              "evicted": "P010157",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 9,
+              "key": "P00033",
+              "action": "replace",
+              "evicted": "P010576",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 10,
+              "key": "P00005",
+              "action": "replace",
+              "evicted": "P00033",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            },
+            {
+              "position": 11,
+              "key": "P00010",
+              "action": "replace",
+              "evicted": "P010341",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            },
+            {
+              "position": 14,
+              "key": "P010038",
+              "action": "replace",
+              "evicted": "P010365",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            },
+            {
+              "position": 16,
+              "key": "P010106",
+              "action": "replace",
+              "evicted": "P010038",
+              "inherited": 3,
+              "estimate": 4,
+              "error_bound": 3
+            },
+            {
+              "position": 17,
+              "key": "P00001",
+              "action": "replace",
+              "evicted": "P00005",
+              "inherited": 4,
+              "estimate": 5,
+              "error_bound": 4
+            },
+            {
+              "position": 18,
+              "key": "P010092",
+              "action": "replace",
+              "evicted": "P00010",
+              "inherited": 4,
+              "estimate": 5,
+              "error_bound": 4
+            },
+            {
+              "position": 20,
+              "key": "P010493",
+              "action": "replace",
+              "evicted": "P00035",
+              "inherited": 4,
+              "estimate": 5,
+              "error_bound": 4
+            },
+            {
+              "position": 21,
+              "key": "P00035",
+              "action": "replace",
+              "evicted": "P010106",
+              "inherited": 4,
+              "estimate": 5,
+              "error_bound": 4
+            }
+          ],
+          "replacements": 2524,
+          "absent_error_bound": 1023
+        }
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 527,
+        "counters": 8,
+        "threshold": 455.1111111111111,
+        "exact": [
+          {
+            "key": "P00001",
+            "exact": 813
+          },
+          {
+            "key": "P00005",
+            "exact": 729
+          },
+          {
+            "key": "P00010",
+            "exact": 519
+          },
+          {
+            "key": "P00033",
+            "exact": 401
+          },
+          {
+            "key": "P00035",
+            "exact": 283
+          },
+          {
+            "key": "P00048",
+            "exact": 168
+          },
+          {
+            "key": "P010341",
+            "exact": 8
+          },
+          {
+            "key": "P010175",
+            "exact": 7
+          },
+          {
+            "key": "P010573",
+            "exact": 7
+          },
+          {
+            "key": "P010215",
+            "exact": 6
+          },
+          {
+            "key": "P010222",
+            "exact": 6
+          },
+          {
+            "key": "P010260",
+            "exact": 6
+          },
+          {
+            "key": "P010421",
+            "exact": 6
+          },
+          {
+            "key": "P010432",
+            "exact": 6
+          },
+          {
+            "key": "P010569",
+            "exact": 6
+          }
+        ],
+        "exact_memory_bytes": 38754,
+        "misra_gries": {
+          "verified": true,
+          "retained": 7,
+          "memory_bytes": 963,
+          "recall": 0.625,
+          "precision": 0.7142857142857143,
+          "missing": [
+            "P00035",
+            "P010341",
+            "P010175"
+          ],
+          "missing_count": 3,
+          "max_abs_error": 325,
+          "threshold": 455.1111111111111,
+          "rows": [
+            {
+              "key": "P00001",
+              "exact": 813,
+              "estimate": 488,
+              "error": -325,
+              "error_bound": 325
+            },
+            {
+              "key": "P00005",
+              "exact": 729,
+              "estimate": 404,
+              "error": -325,
+              "error_bound": 325
+            },
+            {
+              "key": "P00010",
+              "exact": 519,
+              "estimate": 195,
+              "error": -324,
+              "error_bound": 325
+            },
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 80,
+              "error": -321,
+              "error_bound": 325
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 2,
+              "error": -166,
+              "error_bound": 325
+            },
+            {
+              "key": "P010060",
+              "exact": 3,
+              "estimate": 1,
+              "error": -2,
+              "error_bound": 325
+            },
+            {
+              "key": "P010364",
+              "exact": 4,
+              "estimate": 1,
+              "error": -3,
+              "error_bound": 325
+            }
+          ],
+          "trace": [
+            {
+              "position": 10,
+              "key": "P00005",
+              "action": "decrement",
+              "removed": [
+                "P00001",
+                "P00033",
+                "P00048",
+                "P010157",
+                "P010341",
+                "P010365",
+                "P010576"
+              ],
+              "removed_count": 7,
+              "round": 1,
+              "remaining": {
+                "P00035": 1
+              }
+            },
+            {
+              "position": 22,
+              "key": "P010230",
+              "action": "decrement",
+              "removed": [
+                "P00005",
+                "P010038",
+                "P010092",
+                "P010106",
+                "P010493"
+              ],
+              "removed_count": 5,
+              "round": 2,
+              "remaining": {
+                "P00035": 2,
+                "P00001": 1,
+                "P00010": 1
+              }
+            },
+            {
+              "position": 40,
+              "key": "P010144",
+              "action": "decrement",
+              "removed": [
+                "P010098",
+                "P010207",
+                "P010374",
+                "P010468"
+              ],
+              "removed_count": 4,
+              "round": 3,
+              "remaining": {
+                "P00001": 5,
+                "P00005": 5,
+                "P00035": 2,
+                "P00010": 1
+              }
+            },
+            {
+              "position": 51,
+              "key": "P010348",
+              "action": "decrement",
+              "removed": [
+                "P00010",
+                "P00048",
+                "P010202",
+                "P010333",
+                "P010493"
+              ],
+              "removed_count": 5,
+              "round": 4,
+              "remaining": {
+                "P00001": 7,
+                "P00005": 5,
+                "P00035": 3
+              }
+            },
+            {
+              "position": 67,
+              "key": "P010378",
+              "action": "decrement",
+              "removed": [
+                "P00010",
+                "P010130",
+                "P010174",
+                "P010351",
+                "P010478"
+              ],
+              "removed_count": 5,
+              "round": 5,
+              "remaining": {
+                "P00001": 10,
+                "P00005": 9,
+                "P00035": 3
+              }
+            },
+            {
+              "position": 78,
+              "key": "P010334",
+              "action": "decrement",
+              "removed": [
+                "P00033",
+                "P010035",
+                "P010226",
+                "P010280"
+              ],
+              "removed_count": 4,
+              "round": 6,
+              "remaining": {
+                "P00001": 10,
+                "P00005": 9,
+                "P00035": 4,
+                "P00010": 1
+              }
+            },
+            {
+              "position": 103,
+              "key": "P010243",
+              "action": "decrement",
+              "removed": [
+                "P00033",
+                "P010025",
+                "P010074"
+              ],
+              "removed_count": 3,
+              "round": 7,
+              "remaining": {
+                "P00005": 16,
+                "P00001": 14,
+                "P00010": 5,
+                "P00035": 3,
+                "P00048": 2
+              }
+            },
+            {
+              "position": 112,
+              "key": "P00033",
+              "action": "decrement",
+              "removed": [
+                "P010309",
+                "P010430",
+                "P010546"
+              ],
+              "removed_count": 3,
+              "round": 8,
+              "remaining": {
+                "P00005": 17,
+                "P00001": 16,
+                "P00010": 4,
+                "P00035": 2,
+                "P00048": 1
+              }
+            },
+            {
+              "position": 122,
+              "key": "P010530",
+              "action": "decrement",
+              "removed": [
+                "P00048",
+                "P010155",
+                "P010262"
+              ],
+              "removed_count": 3,
+              "round": 9,
+              "remaining": {
+                "P00005": 19,
+                "P00001": 15,
+                "P00010": 5,
+                "P00033": 1,
+                "P00035": 1
+              }
+            },
+            {
+              "position": 135,
+              "key": "P010581",
+              "action": "decrement",
+              "removed": [
+                "P010041",
+                "P010425",
+                "P010482"
+              ],
+              "removed_count": 3,
+              "round": 10,
+              "remaining": {
+                "P00005": 19,
+                "P00001": 17,
+                "P00010": 5,
+                "P00033": 3,
+                "P00035": 1
+              }
+            },
+            {
+              "position": 144,
+              "key": "P010323",
+              "action": "decrement",
+              "removed": [
+                "P010032",
+                "P010099",
+                "P010457"
+              ],
+              "removed_count": 3,
+              "round": 11,
+              "remaining": {
+                "P00001": 18,
+                "P00005": 18,
+                "P00010": 4,
+                "P00033": 3,
+                "P00035": 2
+              }
+            },
+            {
+              "position": 157,
+              "key": "P00048",
+              "action": "decrement",
+              "removed": [
+                "P010277",
+                "P010294",
+                "P010477"
+              ],
+              "removed_count": 3,
+              "round": 12,
+              "remaining": {
+                "P00005": 20,
+                "P00001": 18,
+                "P00010": 5,
+                "P00033": 3,
+                "P00035": 3
+              }
+            }
+          ],
+          "decrements": 325,
+          "absent_error_bound": 325
+        },
+        "space_saving": {
+          "verified": true,
+          "retained": 8,
+          "memory_bytes": 1711,
+          "recall": 0.625,
+          "precision": 0.625,
+          "missing": [
+            "P00035",
+            "P010341",
+            "P010175"
+          ],
+          "missing_count": 3,
+          "max_abs_error": 400,
+          "threshold": 512.0,
+          "rows": [
+            {
+              "key": "P00001",
+              "exact": 813,
+              "estimate": 813,
+              "error": 0,
+              "error_bound": 1
+            },
+            {
+              "key": "P00005",
+              "exact": 729,
+              "estimate": 730,
+              "error": 1,
+              "error_bound": 1
+            },
+            {
+              "key": "P00010",
+              "exact": 519,
+              "estimate": 521,
+              "error": 2,
+              "error_bound": 5
+            },
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 419,
+              "error": 18,
+              "error_bound": 329
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 404,
+              "error": 236,
+              "error_bound": 401
+            },
+            {
+              "key": "P010060",
+              "exact": 3,
+              "estimate": 403,
+              "error": 400,
+              "error_bound": 402
+            },
+            {
+              "key": "P010338",
+              "exact": 3,
+              "estimate": 403,
+              "error": 400,
+              "error_bound": 402
+            },
+            {
+              "key": "P010364",
+              "exact": 4,
+              "estimate": 403,
+              "error": 399,
+              "error_bound": 402
+            }
+          ],
+          "trace": [
+            {
+              "position": 10,
+              "key": "P00005",
+              "action": "replace",
+              "evicted": "P00001",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 11,
+              "key": "P00010",
+              "action": "replace",
+              "evicted": "P00033",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 14,
+              "key": "P010038",
+              "action": "replace",
+              "evicted": "P00048",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 16,
+              "key": "P010106",
+              "action": "replace",
+              "evicted": "P010157",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 17,
+              "key": "P00001",
+              "action": "replace",
+              "evicted": "P010341",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 18,
+              "key": "P010092",
+              "action": "replace",
+              "evicted": "P010365",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 20,
+              "key": "P010493",
+              "action": "replace",
+              "evicted": "P010576",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 22,
+              "key": "P010230",
+              "action": "replace",
+              "evicted": "P010038",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            },
+            {
+              "position": 25,
+              "key": "P010207",
+              "action": "replace",
+              "evicted": "P010092",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            },
+            {
+              "position": 27,
+              "key": "P010468",
+              "action": "replace",
+              "evicted": "P010106",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            },
+            {
+              "position": 29,
+              "key": "P010098",
+              "action": "replace",
+              "evicted": "P010493",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            },
+            {
+              "position": 33,
+              "key": "P010374",
+              "action": "replace",
+              "evicted": "P010098",
+              "inherited": 3,
+              "estimate": 4,
+              "error_bound": 3
+            }
+          ],
+          "replacements": 1402,
+          "absent_error_bound": 403
+        }
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 527,
+        "counters": 16,
+        "threshold": 240.94117647058823,
+        "exact": [
+          {
+            "key": "P00001",
+            "exact": 813
+          },
+          {
+            "key": "P00005",
+            "exact": 729
+          },
+          {
+            "key": "P00010",
+            "exact": 519
+          },
+          {
+            "key": "P00033",
+            "exact": 401
+          },
+          {
+            "key": "P00035",
+            "exact": 283
+          },
+          {
+            "key": "P00048",
+            "exact": 168
+          },
+          {
+            "key": "P010341",
+            "exact": 8
+          },
+          {
+            "key": "P010175",
+            "exact": 7
+          },
+          {
+            "key": "P010573",
+            "exact": 7
+          },
+          {
+            "key": "P010215",
+            "exact": 6
+          },
+          {
+            "key": "P010222",
+            "exact": 6
+          },
+          {
+            "key": "P010260",
+            "exact": 6
+          },
+          {
+            "key": "P010421",
+            "exact": 6
+          },
+          {
+            "key": "P010432",
+            "exact": 6
+          },
+          {
+            "key": "P010569",
+            "exact": 6
+          }
+        ],
+        "exact_memory_bytes": 38754,
+        "misra_gries": {
+          "verified": true,
+          "retained": 11,
+          "memory_bytes": 1550,
+          "recall": 0.375,
+          "precision": 0.5454545454545454,
+          "missing": [
+            "P010341",
+            "P010175",
+            "P010573",
+            "P010215",
+            "P010222",
+            "P010260",
+            "P010421",
+            "P010432",
+            "P010569",
+            "P010581"
+          ],
+          "missing_count": 10,
+          "max_abs_error": 107,
+          "threshold": 240.94117647058823,
+          "rows": [
+            {
+              "key": "P00001",
+              "exact": 813,
+              "estimate": 706,
+              "error": -107,
+              "error_bound": 107
+            },
+            {
+              "key": "P00005",
+              "exact": 729,
+              "estimate": 622,
+              "error": -107,
+              "error_bound": 107
+            },
+            {
+              "key": "P00010",
+              "exact": 519,
+              "estimate": 412,
+              "error": -107,
+              "error_bound": 107
+            },
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 295,
+              "error": -106,
+              "error_bound": 107
+            },
+            {
+              "key": "P00035",
+              "exact": 283,
+              "estimate": 176,
+              "error": -107,
+              "error_bound": 107
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 61,
+              "error": -107,
+              "error_bound": 107
+            },
+            {
+              "key": "P010053",
+              "exact": 4,
+              "estimate": 1,
+              "error": -3,
+              "error_bound": 107
+            },
+            {
+              "key": "P010060",
+              "exact": 3,
+              "estimate": 1,
+              "error": -2,
+              "error_bound": 107
+            },
+            {
+              "key": "P010338",
+              "exact": 3,
+              "estimate": 1,
+              "error": -2,
+              "error_bound": 107
+            },
+            {
+              "key": "P010364",
+              "exact": 4,
+              "estimate": 1,
+              "error": -3,
+              "error_bound": 107
+            },
+            {
+              "key": "P010501",
+              "exact": 4,
+              "estimate": 1,
+              "error": -3,
+              "error_bound": 107
+            }
+          ],
+          "trace": [
+            {
+              "position": 27,
+              "key": "P010468",
+              "action": "decrement",
+              "removed": [
+                "P00033",
+                "P00048",
+                "P010038",
+                "P010092",
+                "P010106",
+                "P010157",
+                "P010207",
+                "P010230",
+                "P010341",
+                "P010365",
+                "P010493",
+                "P010576"
+              ],
+              "removed_count": 12,
+              "round": 1,
+              "remaining": {
+                "P00001": 3,
+                "P00035": 3,
+                "P00005": 2,
+                "P00010": 2
+              }
+            },
+            {
+              "position": 67,
+              "key": "P010378",
+              "action": "decrement",
+              "removed": [
+                "P00048",
+                "P010098",
+                "P010130",
+                "P010144",
+                "P010174",
+                "P010202",
+                "P010333",
+                "P010348",
+                "P010351",
+                "P010374",
+                "P010478",
+                "P010493"
+              ],
+              "removed_count": 12,
+              "round": 2,
+              "remaining": {
+                "P00001": 13,
+                "P00005": 12,
+                "P00035": 6,
+                "P00010": 2
+              }
+            },
+            {
+              "position": 117,
+              "key": "P010155",
+              "action": "decrement",
+              "removed": [
+                "P010025",
+                "P010035",
+                "P010074",
+                "P010226",
+                "P010243",
+                "P010280",
+                "P010309",
+                "P010334",
+                "P010430",
+                "P010546"
+              ],
+              "removed_count": 10,
+              "round": 3,
+              "remaining": {
+                "P00005": 24,
+                "P00001": 21,
+                "P00010": 8,
+                "P00035": 7,
+                "P00033": 4,
+                "P00048": 2
+              }
+            },
+            {
+              "position": 148,
+              "key": "P010477",
+              "action": "decrement",
+              "removed": [
+                "P010032",
+                "P010041",
+                "P010099",
+                "P010262",
+                "P010323",
+                "P010425",
+                "P010457",
+                "P010482",
+                "P010530",
+                "P010581"
+              ],
+              "removed_count": 10,
+              "round": 4,
+              "remaining": {
+                "P00005": 26,
+                "P00001": 25,
+                "P00010": 11,
+                "P00035": 10,
+                "P00033": 7,
+                "P00048": 1
+              }
+            },
+            {
+              "position": 190,
+              "key": "P010096",
+              "action": "decrement",
+              "removed": [
+                "P010020",
+                "P010097",
+                "P010108",
+                "P010177",
+                "P010234",
+                "P010277",
+                "P010294",
+                "P010368",
+                "P010458",
+                "P010584"
+              ],
+              "removed_count": 10,
+              "round": 5,
+              "remaining": {
+                "P00005": 36,
+                "P00001": 34,
+                "P00010": 14,
+                "P00033": 10,
+                "P00035": 10,
+                "P00048": 1
+              }
+            },
+            {
+              "position": 243,
+              "key": "P010577",
+              "action": "decrement",
+              "removed": [
+                "P010086",
+                "P010117",
+                "P010167",
+                "P010228",
+                "P010254",
+                "P010279",
+                "P010508",
+                "P010550",
+                "P010575",
+                "P010584"
+              ],
+              "removed_count": 10,
+              "round": 6,
+              "remaining": {
+                "P00001": 45,
+                "P00005": 45,
+                "P00010": 20,
+                "P00033": 14,
+                "P00035": 14,
+                "P00048": 3
+              }
+            },
+            {
+              "position": 275,
+              "key": "P010377",
+              "action": "decrement",
+              "removed": [
+                "P010122",
+                "P010154",
+                "P010175",
+                "P010197",
+                "P010212",
+                "P010239",
+                "P010248",
+                "P010396",
+                "P010460",
+                "P010480"
+              ],
+              "removed_count": 10,
+              "round": 7,
+              "remaining": {
+                "P00005": 52,
+                "P00001": 51,
+                "P00010": 24,
+                "P00035": 14,
+                "P00033": 13,
+                "P00048": 2
+              }
+            },
+            {
+              "position": 313,
+              "key": "P010408",
+              "action": "decrement",
+              "removed": [
+                "P010010",
+                "P010115",
+                "P010138",
+                "P010211",
+                "P010341",
+                "P010349",
+                "P010495",
+                "P010520",
+                "P010573",
+                "P010582"
+              ],
+              "removed_count": 10,
+              "round": 8,
+              "remaining": {
+                "P00001": 57,
+                "P00005": 54,
+                "P00010": 31,
+                "P00035": 17,
+                "P00033": 16,
+                "P00048": 2
+              }
+            },
+            {
+              "position": 346,
+              "key": "P010523",
+              "action": "decrement",
+              "removed": [
+                "P010047",
+                "P010062",
+                "P010088",
+                "P010235",
+                "P010341",
+                "P010409",
+                "P010422",
+                "P010507",
+                "P010510",
+                "P010541"
+              ],
+              "removed_count": 10,
+              "round": 9,
+              "remaining": {
+                "P00001": 59,
+                "P00005": 58,
+                "P00010": 33,
+                "P00033": 20,
+                "P00035": 20,
+                "P00048": 3
+              }
+            },
+            {
+              "position": 389,
+              "key": "P010080",
+              "action": "decrement",
+              "removed": [
+                "P010020",
+                "P010053",
+                "P010168",
+                "P010191",
+                "P010265",
+                "P010454",
+                "P010474",
+                "P010480",
+                "P010518",
+                "P010543"
+              ],
+              "removed_count": 10,
+              "round": 10,
+              "remaining": {
+                "P00001": 65,
+                "P00005": 63,
+                "P00010": 40,
+                "P00033": 26,
+                "P00035": 21,
+                "P00048": 4
+              }
+            },
+            {
+              "position": 435,
+              "key": "P010484",
+              "action": "decrement",
+              "removed": [
+                "P010005",
+                "P010188",
+                "P010195",
+                "P010261",
+                "P010309",
+                "P010357",
+                "P010438",
+                "P010472",
+                "P010518",
+                "P010532"
+              ],
+              "removed_count": 10,
+              "round": 11,
+              "remaining": {
+                "P00001": 76,
+                "P00005": 71,
+                "P00010": 45,
+                "P00033": 28,
+                "P00035": 22,
+                "P00048": 6
+              }
+            },
+            {
+              "position": 467,
+              "key": "P010175",
+              "action": "decrement",
+              "removed": [
+                "P010036",
+                "P010057",
+                "P010277",
+                "P010303",
+                "P010324",
+                "P010329",
+                "P010376",
+                "P010424",
+                "P010428",
+                "P010538"
+              ],
+              "removed_count": 10,
+              "round": 12,
+              "remaining": {
+                "P00001": 83,
+                "P00005": 74,
+                "P00010": 48,
+                "P00033": 30,
+                "P00035": 23,
+                "P00048": 5
+              }
+            }
+          ],
+          "decrements": 107,
+          "absent_error_bound": 107
+        },
+        "space_saving": {
+          "verified": true,
+          "retained": 16,
+          "memory_bytes": 2826,
+          "recall": 0.375,
+          "precision": 0.375,
+          "missing": [
+            "P010341",
+            "P010175",
+            "P010573",
+            "P010215",
+            "P010222",
+            "P010260",
+            "P010421",
+            "P010432",
+            "P010569",
+            "P010581"
+          ],
+          "missing_count": 10,
+          "max_abs_error": 117,
+          "threshold": 256.0,
+          "rows": [
+            {
+              "key": "P00001",
+              "exact": 813,
+              "estimate": 813,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00005",
+              "exact": 729,
+              "estimate": 729,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00010",
+              "exact": 519,
+              "estimate": 519,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 402,
+              "error": 1,
+              "error_bound": 2
+            },
+            {
+              "key": "P00035",
+              "exact": 283,
+              "estimate": 283,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 168,
+              "error": 0,
+              "error_bound": 2
+            },
+            {
+              "key": "P010060",
+              "exact": 3,
+              "estimate": 119,
+              "error": 116,
+              "error_bound": 118
+            },
+            {
+              "key": "P010364",
+              "exact": 4,
+              "estimate": 119,
+              "error": 115,
+              "error_bound": 117
+            },
+            {
+              "key": "P010053",
+              "exact": 4,
+              "estimate": 118,
+              "error": 114,
+              "error_bound": 117
+            },
+            {
+              "key": "P010057",
+              "exact": 4,
+              "estimate": 118,
+              "error": 114,
+              "error_bound": 117
+            },
+            {
+              "key": "P010129",
+              "exact": 2,
+              "estimate": 118,
+              "error": 116,
+              "error_bound": 117
+            },
+            {
+              "key": "P010169",
+              "exact": 1,
+              "estimate": 118,
+              "error": 117,
+              "error_bound": 117
+            },
+            {
+              "key": "P010338",
+              "exact": 3,
+              "estimate": 118,
+              "error": 115,
+              "error_bound": 117
+            },
+            {
+              "key": "P010436",
+              "exact": 2,
+              "estimate": 118,
+              "error": 116,
+              "error_bound": 117
+            },
+            {
+              "key": "P010485",
+              "exact": 1,
+              "estimate": 118,
+              "error": 117,
+              "error_bound": 117
+            }
+          ],
+          "trace": [
+            {
+              "position": 27,
+              "key": "P010468",
+              "action": "replace",
+              "evicted": "P00033",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 29,
+              "key": "P010098",
+              "action": "replace",
+              "evicted": "P00048",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 33,
+              "key": "P010374",
+              "action": "replace",
+              "evicted": "P010038",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 40,
+              "key": "P010144",
+              "action": "replace",
+              "evicted": "P010092",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 43,
+              "key": "P00048",
+              "action": "replace",
+              "evicted": "P010106",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 44,
+              "key": "P010202",
+              "action": "replace",
+              "evicted": "P010157",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 48,
+              "key": "P010333",
+              "action": "replace",
+              "evicted": "P010207",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 51,
+              "key": "P010348",
+              "action": "replace",
+              "evicted": "P010230",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 53,
+              "key": "P010478",
+              "action": "replace",
+              "evicted": "P010341",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 60,
+              "key": "P010130",
+              "action": "replace",
+              "evicted": "P010365",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 63,
+              "key": "P010174",
+              "action": "replace",
+              "evicted": "P010576",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 65,
+              "key": "P010351",
+              "action": "replace",
+              "evicted": "P00048",
+              "inherited": 2,
+              "estimate": 3,
+              "error_bound": 2
+            }
+          ],
+          "replacements": 1159,
+          "absent_error_bound": 118
+        }
+      },
+      {
+        "verified": true,
+        "total": 4096,
+        "distinct": 527,
+        "counters": 32,
+        "threshold": 124.12121212121212,
+        "exact": [
+          {
+            "key": "P00001",
+            "exact": 813
+          },
+          {
+            "key": "P00005",
+            "exact": 729
+          },
+          {
+            "key": "P00010",
+            "exact": 519
+          },
+          {
+            "key": "P00033",
+            "exact": 401
+          },
+          {
+            "key": "P00035",
+            "exact": 283
+          },
+          {
+            "key": "P00048",
+            "exact": 168
+          },
+          {
+            "key": "P010341",
+            "exact": 8
+          },
+          {
+            "key": "P010175",
+            "exact": 7
+          },
+          {
+            "key": "P010573",
+            "exact": 7
+          },
+          {
+            "key": "P010215",
+            "exact": 6
+          },
+          {
+            "key": "P010222",
+            "exact": 6
+          },
+          {
+            "key": "P010260",
+            "exact": 6
+          },
+          {
+            "key": "P010421",
+            "exact": 6
+          },
+          {
+            "key": "P010432",
+            "exact": 6
+          },
+          {
+            "key": "P010569",
+            "exact": 6
+          }
+        ],
+        "exact_memory_bytes": 38754,
+        "misra_gries": {
+          "verified": true,
+          "retained": 26,
+          "memory_bytes": 2298,
+          "recall": 0.21875,
+          "precision": 0.2692307692307692,
+          "missing": [
+            "P010341",
+            "P010175",
+            "P010573",
+            "P010215",
+            "P010222",
+            "P010260",
+            "P010421",
+            "P010432",
+            "P010569",
+            "P010581",
+            "P010074",
+            "P010079",
+            "P010108",
+            "P010179",
+            "P010185"
+          ],
+          "missing_count": 25,
+          "max_abs_error": 43,
+          "threshold": 124.12121212121212,
+          "rows": [
+            {
+              "key": "P00001",
+              "exact": 813,
+              "estimate": 770,
+              "error": -43,
+              "error_bound": 43
+            },
+            {
+              "key": "P00005",
+              "exact": 729,
+              "estimate": 686,
+              "error": -43,
+              "error_bound": 43
+            },
+            {
+              "key": "P00010",
+              "exact": 519,
+              "estimate": 476,
+              "error": -43,
+              "error_bound": 43
+            },
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 358,
+              "error": -43,
+              "error_bound": 43
+            },
+            {
+              "key": "P00035",
+              "exact": 283,
+              "estimate": 240,
+              "error": -43,
+              "error_bound": 43
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 125,
+              "error": -43,
+              "error_bound": 43
+            },
+            {
+              "key": "P010364",
+              "exact": 4,
+              "estimate": 2,
+              "error": -2,
+              "error_bound": 43
+            },
+            {
+              "key": "P010501",
+              "exact": 4,
+              "estimate": 2,
+              "error": -2,
+              "error_bound": 43
+            },
+            {
+              "key": "P010032",
+              "exact": 4,
+              "estimate": 1,
+              "error": -3,
+              "error_bound": 43
+            },
+            {
+              "key": "P010045",
+              "exact": 3,
+              "estimate": 1,
+              "error": -2,
+              "error_bound": 43
+            },
+            {
+              "key": "P010053",
+              "exact": 4,
+              "estimate": 1,
+              "error": -3,
+              "error_bound": 43
+            },
+            {
+              "key": "P010057",
+              "exact": 4,
+              "estimate": 1,
+              "error": -3,
+              "error_bound": 43
+            },
+            {
+              "key": "P010060",
+              "exact": 3,
+              "estimate": 1,
+              "error": -2,
+              "error_bound": 43
+            },
+            {
+              "key": "P010129",
+              "exact": 2,
+              "estimate": 1,
+              "error": -1,
+              "error_bound": 43
+            },
+            {
+              "key": "P010169",
+              "exact": 1,
+              "estimate": 1,
+              "error": 0,
+              "error_bound": 43
+            }
+          ],
+          "trace": [
+            {
+              "position": 85,
+              "key": "P010074",
+              "action": "decrement",
+              "removed": [
+                "P010035",
+                "P010038",
+                "P010092",
+                "P010098",
+                "P010106",
+                "P010130",
+                "P010144",
+                "P010157",
+                "P010174",
+                "P010202",
+                "P010207",
+                "P010226",
+                "P010230",
+                "P010280",
+                "P010333"
+              ],
+              "removed_count": 25,
+              "round": 1,
+              "remaining": {
+                "P00001": 17,
+                "P00005": 17,
+                "P00035": 9,
+                "P00010": 6,
+                "P00033": 1,
+                "P00048": 1,
+                "P010493": 1
+              }
+            },
+            {
+              "position": 187,
+              "key": "P010368",
+              "action": "decrement",
+              "removed": [
+                "P010020",
+                "P010025",
+                "P010032",
+                "P010041",
+                "P010099",
+                "P010108",
+                "P010155",
+                "P010177",
+                "P010234",
+                "P010243",
+                "P010262",
+                "P010277",
+                "P010294",
+                "P010309",
+                "P010323"
+              ],
+              "removed_count": 26,
+              "round": 2,
+              "remaining": {
+                "P00005": 39,
+                "P00001": 36,
+                "P00010": 17,
+                "P00035": 13,
+                "P00033": 12,
+                "P00048": 4
+              }
+            },
+            {
+              "position": 281,
+              "key": "P010115",
+              "action": "decrement",
+              "removed": [
+                "P010010",
+                "P010086",
+                "P010096",
+                "P010097",
+                "P010117",
+                "P010122",
+                "P010154",
+                "P010167",
+                "P010175",
+                "P010197",
+                "P010212",
+                "P010228",
+                "P010239",
+                "P010248",
+                "P010254"
+              ],
+              "removed_count": 26,
+              "round": 3,
+              "remaining": {
+                "P00005": 57,
+                "P00001": 56,
+                "P00010": 28,
+                "P00035": 18,
+                "P00033": 17,
+                "P00048": 6
+              }
+            },
+            {
+              "position": 384,
+              "key": "P010168",
+              "action": "decrement",
+              "removed": [
+                "P010020",
+                "P010047",
+                "P010053",
+                "P010062",
+                "P010088",
+                "P010138",
+                "P010191",
+                "P010211",
+                "P010235",
+                "P010265",
+                "P010349",
+                "P010408",
+                "P010409",
+                "P010422",
+                "P010454"
+              ],
+              "removed_count": 25,
+              "round": 4,
+              "remaining": {
+                "P00001": 70,
+                "P00005": 69,
+                "P00010": 44,
+                "P00033": 31,
+                "P00035": 27,
+                "P00048": 10,
+                "P010341": 1
+              }
+            },
+            {
+              "position": 471,
+              "key": "P010445",
+              "action": "decrement",
+              "removed": [
+                "P010005",
+                "P010036",
+                "P010057",
+                "P010080",
+                "P010175",
+                "P010188",
+                "P010195",
+                "P010261",
+                "P010277",
+                "P010293",
+                "P010303",
+                "P010309",
+                "P010324",
+                "P010329",
+                "P010341"
+              ],
+              "removed_count": 26,
+              "round": 5,
+              "remaining": {
+                "P00001": 90,
+                "P00005": 81,
+                "P00010": 56,
+                "P00033": 37,
+                "P00035": 30,
+                "P00048": 12
+              }
+            },
+            {
+              "position": 541,
+              "key": "P010034",
+              "action": "decrement",
+              "removed": [
+                "P010053",
+                "P010092",
+                "P010101",
+                "P010118",
+                "P010137",
+                "P010158",
+                "P010171",
+                "P010175",
+                "P010186",
+                "P010202",
+                "P010240",
+                "P010249",
+                "P010250",
+                "P010264",
+                "P010315"
+              ],
+              "removed_count": 26,
+              "round": 6,
+              "remaining": {
+                "P00001": 104,
+                "P00005": 88,
+                "P00010": 66,
+                "P00033": 40,
+                "P00035": 30,
+                "P00048": 15
+              }
+            },
+            {
+              "position": 664,
+              "key": "P010572",
+              "action": "decrement",
+              "removed": [
+                "P010022",
+                "P010049",
+                "P010051",
+                "P010062",
+                "P010077",
+                "P010107",
+                "P010121",
+                "P010134",
+                "P010159",
+                "P010172",
+                "P010221",
+                "P010223",
+                "P010236",
+                "P010245",
+                "P010251"
+              ],
+              "removed_count": 26,
+              "round": 7,
+              "remaining": {
+                "P00001": 123,
+                "P00005": 113,
+                "P00010": 90,
+                "P00033": 50,
+                "P00035": 39,
+                "P00048": 18
+              }
+            },
+            {
+              "position": 786,
+              "key": "P010482",
+              "action": "decrement",
+              "removed": [
+                "P010015",
+                "P010031",
+                "P010122",
+                "P010128",
+                "P010135",
+                "P010166",
+                "P010171",
+                "P010197",
+                "P010203",
+                "P010211",
+                "P010215",
+                "P010221",
+                "P010225",
+                "P010226",
+                "P010310"
+              ],
+              "removed_count": 26,
+              "round": 8,
+              "remaining": {
+                "P00001": 147,
+                "P00005": 134,
+                "P00010": 112,
+                "P00033": 61,
+                "P00035": 49,
+                "P00048": 19
+              }
+            },
+            {
+              "position": 866,
+              "key": "P010356",
+              "action": "decrement",
+              "removed": [
+                "P010024",
+                "P010044",
+                "P010051",
+                "P010054",
+                "P010056",
+                "P010137",
+                "P010139",
+                "P010155",
+                "P010185",
+                "P010189",
+                "P010288",
+                "P010304",
+                "P010337",
+                "P010338",
+                "P010361"
+              ],
+              "removed_count": 25,
+              "round": 9,
+              "remaining": {
+                "P00001": 158,
+                "P00005": 146,
+                "P00010": 120,
+                "P00033": 68,
+                "P00035": 54,
+                "P00048": 22,
+                "P010581": 1
+              }
+            },
+            {
+              "position": 942,
+              "key": "P010378",
+              "action": "decrement",
+              "removed": [
+                "P010056",
+                "P010104",
+                "P010114",
+                "P010140",
+                "P010142",
+                "P010148",
+                "P010158",
+                "P010185",
+                "P010192",
+                "P010215",
+                "P010237",
+                "P010260",
+                "P010284",
+                "P010289",
+                "P010367"
+              ],
+              "removed_count": 25,
+              "round": 10,
+              "remaining": {
+                "P00001": 171,
+                "P00005": 161,
+                "P00010": 128,
+                "P00033": 73,
+                "P00035": 56,
+                "P00048": 22,
+                "P010573": 1
+              }
+            },
+            {
+              "position": 1046,
+              "key": "P010399",
+              "action": "decrement",
+              "removed": [
+                "P010031",
+                "P010043",
+                "P010056",
+                "P010157",
+                "P010180",
+                "P010256",
+                "P010259",
+                "P010260",
+                "P010272",
+                "P010341",
+                "P010357",
+                "P010359",
+                "P010361",
+                "P010378",
+                "P010415"
+              ],
+              "removed_count": 25,
+              "round": 11,
+              "remaining": {
+                "P00001": 191,
+                "P00005": 179,
+                "P00010": 144,
+                "P00033": 83,
+                "P00035": 61,
+                "P00048": 24,
+                "P010074": 1
+              }
+            },
+            {
+              "position": 1139,
+              "key": "P010392",
+              "action": "decrement",
+              "removed": [
+                "P010001",
+                "P010007",
+                "P010031",
+                "P010049",
+                "P010067",
+                "P010074",
+                "P010087",
+                "P010109",
+                "P010131",
+                "P010134",
+                "P010150",
+                "P010151",
+                "P010159",
+                "P010175",
+                "P010184"
+              ],
+              "removed_count": 25,
+              "round": 12,
+              "remaining": {
+                "P00001": 210,
+                "P00005": 198,
+                "P00010": 151,
+                "P00033": 89,
+                "P00035": 68,
+                "P00048": 26,
+                "P010407": 1
+              }
+            }
+          ],
+          "decrements": 43,
+          "absent_error_bound": 43
+        },
+        "space_saving": {
+          "verified": true,
+          "retained": 32,
+          "memory_bytes": 5242,
+          "recall": 0.21875,
+          "precision": 0.21875,
+          "missing": [
+            "P010341",
+            "P010175",
+            "P010573",
+            "P010215",
+            "P010222",
+            "P010260",
+            "P010421",
+            "P010432",
+            "P010569",
+            "P010581",
+            "P010074",
+            "P010079",
+            "P010108",
+            "P010179",
+            "P010185"
+          ],
+          "missing_count": 25,
+          "max_abs_error": 45,
+          "threshold": 128.0,
+          "rows": [
+            {
+              "key": "P00001",
+              "exact": 813,
+              "estimate": 813,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00005",
+              "exact": 729,
+              "estimate": 729,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00010",
+              "exact": 519,
+              "estimate": 519,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00033",
+              "exact": 401,
+              "estimate": 401,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00035",
+              "exact": 283,
+              "estimate": 283,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P00048",
+              "exact": 168,
+              "estimate": 168,
+              "error": 0,
+              "error_bound": 0
+            },
+            {
+              "key": "P010364",
+              "exact": 4,
+              "estimate": 47,
+              "error": 43,
+              "error_bound": 45
+            },
+            {
+              "key": "P010045",
+              "exact": 3,
+              "estimate": 46,
+              "error": 43,
+              "error_bound": 45
+            },
+            {
+              "key": "P010053",
+              "exact": 4,
+              "estimate": 46,
+              "error": 42,
+              "error_bound": 45
+            },
+            {
+              "key": "P010057",
+              "exact": 4,
+              "estimate": 46,
+              "error": 42,
+              "error_bound": 45
+            },
+            {
+              "key": "P010060",
+              "exact": 3,
+              "estimate": 46,
+              "error": 43,
+              "error_bound": 45
+            },
+            {
+              "key": "P010129",
+              "exact": 2,
+              "estimate": 46,
+              "error": 44,
+              "error_bound": 45
+            },
+            {
+              "key": "P010169",
+              "exact": 1,
+              "estimate": 46,
+              "error": 45,
+              "error_bound": 45
+            },
+            {
+              "key": "P010338",
+              "exact": 3,
+              "estimate": 46,
+              "error": 43,
+              "error_bound": 45
+            },
+            {
+              "key": "P010436",
+              "exact": 2,
+              "estimate": 46,
+              "error": 44,
+              "error_bound": 45
+            }
+          ],
+          "trace": [
+            {
+              "position": 85,
+              "key": "P010074",
+              "action": "replace",
+              "evicted": "P010035",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 87,
+              "key": "P010025",
+              "action": "replace",
+              "evicted": "P010038",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 103,
+              "key": "P010243",
+              "action": "replace",
+              "evicted": "P010092",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 104,
+              "key": "P010309",
+              "action": "replace",
+              "evicted": "P010098",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 105,
+              "key": "P010546",
+              "action": "replace",
+              "evicted": "P010106",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 108,
+              "key": "P010430",
+              "action": "replace",
+              "evicted": "P010130",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 117,
+              "key": "P010155",
+              "action": "replace",
+              "evicted": "P010144",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 119,
+              "key": "P010262",
+              "action": "replace",
+              "evicted": "P010157",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 122,
+              "key": "P010530",
+              "action": "replace",
+              "evicted": "P010174",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 123,
+              "key": "P010041",
+              "action": "replace",
+              "evicted": "P010202",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 129,
+              "key": "P010425",
+              "action": "replace",
+              "evicted": "P010207",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            },
+            {
+              "position": 134,
+              "key": "P010482",
+              "action": "replace",
+              "evicted": "P010226",
+              "inherited": 1,
+              "estimate": 2,
+              "error_bound": 1
+            }
+          ],
+          "replacements": 1111,
+          "absent_error_bound": 45
+        }
+      }
+    ],
+    "seed": 1818,
+    "assumption": "Misra–Gries guarantees retention above N/(k+1), with a lower estimate and the number of decrement rounds as its error bound. Space-Saving guarantees retention above N/k, with upper estimates and per-candidate replacement bounds. Both guarantees are deterministic.",
+    "ranking_scope": "Exact top-k coverage uses count descending and key ascending for ties.",
+    "memory_scope": "Estimated retained Python map bytes, including keys and counter records."
+  },
+  "catalogue_replay": {
+    "milestone": "M3",
+    "count": 5000,
+    "seed": 42,
+    "catalogue_size": 1000,
+    "visitors": {
+      "events": 5000,
+      "exact": 1583,
+      "estimate": 1537.0865491953775,
+      "relative_error": 0.029004075050298464,
+      "precision": 8,
+      "seed": 42,
+      "registers": 256,
+      "memory_bytes": 256,
+      "expected_relative_error": 0.065,
+      "empty_registers": 1,
+      "merge_matches": true,
+      "verified": true
+    },
+    "frequency": {
+      "verified": true,
+      "total": 5000,
+      "distinct": 529,
+      "width": 55,
+      "depth": 3,
+      "epsilon": 0.05,
+      "delta": 0.05,
+      "seed": 42,
+      "error_bound": 250.0,
+      "max_error": 98,
+      "within_bound": 529,
+      "probe": {
+        "key": "wireless headphones",
+        "exact": 1439,
+        "estimate": 1461,
+        "error": 22
+      },
+      "memory_bytes": 1919,
+      "exact_memory_bytes": 40522,
+      "counter_bytes": 1320,
+      "rows": [
+        {
+          "key": "wireless headphones",
+          "exact": 1439,
+          "estimate": 1461,
+          "error": 22
+        },
+        {
+          "key": "running shoes",
+          "exact": 868,
+          "estimate": 881,
+          "error": 13
+        },
+        {
+          "key": "laptop stand",
+          "exact": 548,
+          "estimate": 557,
+          "error": 9
+        },
+        {
+          "key": "usb c cable",
+          "exact": 353,
+          "estimate": 383,
+          "error": 30
+        },
+        {
+          "key": "gaming mouse",
+          "exact": 263,
+          "estimate": 282,
+          "error": 19
+        },
+        {
+          "key": "travel backpack",
+          "exact": 181,
+          "estimate": 193,
+          "error": 12
+        },
+        {
+          "key": "water bottle",
+          "exact": 173,
+          "estimate": 182,
+          "error": 9
+        },
+        {
+          "key": "desk lamp",
+          "exact": 81,
+          "estimate": 96,
+          "error": 15
+        },
+        {
+          "key": "model 0411",
+          "exact": 8,
+          "estimate": 25,
+          "error": 17
+        },
+        {
+          "key": "model 0309",
+          "exact": 7,
+          "estimate": 21,
+          "error": 14
+        },
+        {
+          "key": "model 0023",
+          "exact": 6,
+          "estimate": 24,
+          "error": 18
+        },
+        {
+          "key": "model 0128",
+          "exact": 6,
+          "estimate": 25,
+          "error": 19
+        },
+        {
+          "key": "model 0163",
+          "exact": 6,
+          "estimate": 20,
+          "error": 14
+        },
+        {
+          "key": "model 0200",
+          "exact": 6,
+          "estimate": 30,
+          "error": 24
+        },
+        {
+          "key": "model 0368",
+          "exact": 6,
+          "estimate": 26,
+          "error": 20
+        }
+      ]
+    },
+    "latency": {
+      "verified": true,
+      "total": 5000,
+      "compression": 50,
+      "centroids": 63,
+      "memory_bytes": 6552,
+      "exact_memory_bytes": 161880,
+      "buffer_limit": 200,
+      "peak_buffer": 200,
+      "mean": 63.3601228,
+      "rows": [
+        {
+          "quantile": 0.5,
+          "label": "p50",
+          "exact": 46.7685,
+          "estimate": 46.75805004192135,
+          "value_error": -0.010449958078652344,
+          "rank_error": 0.0003650716169449519
+        },
+        {
+          "quantile": 0.95,
+          "label": "p95",
+          "exact": 150.92610000000036,
+          "estimate": 156.61302068783084,
+          "value_error": 5.686920687830479,
+          "rank_error": 0.0009845414101288886
+        },
+        {
+          "quantile": 0.99,
+          "label": "p99",
+          "exact": 400.45647000000014,
+          "estimate": 399.7993875910935,
+          "value_error": -0.6570824089066605,
+          "rank_error": 4.301630677973449e-05
+        }
+      ]
+    },
+    "heavy_hitters": {
+      "verified": true,
+      "total": 5000,
+      "distinct": 719,
+      "counters": 8,
+      "threshold": 555.5555555555555,
+      "exact": [
+        {
+          "key": "P00001",
+          "exact": 1064
+        },
+        {
+          "key": "P00002",
+          "exact": 884
+        },
+        {
+          "key": "P00003",
+          "exact": 730
+        },
+        {
+          "key": "P00004",
+          "exact": 504
+        },
+        {
+          "key": "P00005",
+          "exact": 370
+        },
+        {
+          "key": "P00006",
+          "exact": 213
+        },
+        {
+          "key": "P00926",
+          "exact": 6
+        },
+        {
+          "key": "P00087",
+          "exact": 5
+        },
+        {
+          "key": "P00154",
+          "exact": 5
+        },
+        {
+          "key": "P00425",
+          "exact": 5
+        },
+        {
+          "key": "P00831",
+          "exact": 5
+        },
+        {
+          "key": "P00861",
+          "exact": 5
+        },
+        {
+          "key": "P00082",
+          "exact": 4
+        },
+        {
+          "key": "P00144",
+          "exact": 4
+        },
+        {
+          "key": "P00149",
+          "exact": 4
+        }
+      ],
+      "exact_memory_bytes": 60177,
+      "misra_gries": {
+        "verified": true,
+        "retained": 5,
+        "memory_bytes": 839,
+        "recall": 0.625,
+        "precision": 1.0,
+        "missing": [
+          "P00006",
+          "P00926",
+          "P00087"
+        ],
+        "missing_count": 3,
+        "max_abs_error": 361,
+        "threshold": 555.5555555555555,
+        "rows": [
+          {
+            "key": "P00001",
+            "exact": 1064,
+            "estimate": 703,
+            "error": -361,
+            "error_bound": 361
+          },
+          {
+            "key": "P00002",
+            "exact": 884,
+            "estimate": 524,
+            "error": -360,
+            "error_bound": 361
+          },
+          {
+            "key": "P00003",
+            "exact": 730,
+            "estimate": 369,
+            "error": -361,
+            "error_bound": 361
+          },
+          {
+            "key": "P00004",
+            "exact": 504,
+            "estimate": 143,
+            "error": -361,
+            "error_bound": 361
+          },
+          {
+            "key": "P00005",
+            "exact": 370,
+            "estimate": 12,
+            "error": -358,
+            "error_bound": 361
+          }
+        ],
+        "trace": [
+          {
+            "position": 17,
+            "key": "P00785",
+            "action": "decrement",
+            "removed": [
+              "P00006",
+              "P00142",
+              "P00520",
+              "P00795",
+              "P00898"
+            ],
+            "removed_count": 5,
+            "round": 1,
+            "remaining": {
+              "P00003": 5,
+              "P00001": 2,
+              "P00004": 1
+            }
+          },
+          {
+            "position": 32,
+            "key": "P00076",
+            "action": "decrement",
+            "removed": [
+              "P00004",
+              "P00005",
+              "P00006",
+              "P00195",
+              "P00678"
+            ],
+            "removed_count": 5,
+            "round": 2,
+            "remaining": {
+              "P00001": 7,
+              "P00003": 6,
+              "P00002": 1
+            }
+          },
+          {
+            "position": 43,
+            "key": "P00340",
+            "action": "decrement",
+            "removed": [
+              "P00004",
+              "P00005",
+              "P00138",
+              "P00182",
+              "P00721"
+            ],
+            "removed_count": 5,
+            "round": 3,
+            "remaining": {
+              "P00001": 10,
+              "P00003": 5,
+              "P00002": 1
+            }
+          },
+          {
+            "position": 70,
+            "key": "P00794",
+            "action": "decrement",
+            "removed": [
+              "P00430",
+              "P00547",
+              "P00973"
+            ],
+            "removed_count": 3,
+            "round": 4,
+            "remaining": {
+              "P00001": 15,
+              "P00003": 9,
+              "P00002": 5,
+              "P00005": 3,
+              "P00004": 2
+            }
+          },
+          {
+            "position": 80,
+            "key": "P00259",
+            "action": "decrement",
+            "removed": [
+              "P00006",
+              "P00286",
+              "P00503"
+            ],
+            "removed_count": 3,
+            "round": 5,
+            "remaining": {
+              "P00001": 16,
+              "P00003": 9,
+              "P00002": 6,
+              "P00004": 2,
+              "P00005": 2
+            }
+          },
+          {
+            "position": 95,
+            "key": "P00727",
+            "action": "decrement",
+            "removed": [
+              "P00006",
+              "P00689",
+              "P00847"
+            ],
+            "removed_count": 3,
+            "round": 6,
+            "remaining": {
+              "P00001": 18,
+              "P00003": 10,
+              "P00002": 6,
+              "P00005": 4,
+              "P00004": 3
+            }
+          },
+          {
+            "position": 105,
+            "key": "P00894",
+            "action": "decrement",
+            "removed": [
+              "P00130",
+              "P00290",
+              "P00885"
+            ],
+            "removed_count": 3,
+            "round": 7,
+            "remaining": {
+              "P00001": 17,
+              "P00003": 11,
+              "P00002": 8,
+              "P00005": 4,
+              "P00004": 2
+            }
+          },
+          {
+            "position": 116,
+            "key": "P00898",
+            "action": "decrement",
+            "removed": [
+              "P00175",
+              "P00204",
+              "P00303"
+            ],
+            "removed_count": 3,
+            "round": 8,
+            "remaining": {
+              "P00001": 19,
+              "P00002": 11,
+              "P00003": 10,
+              "P00005": 3,
+              "P00004": 1
+            }
+          },
+          {
+            "position": 130,
+            "key": "P00526",
+            "action": "decrement",
+            "removed": [
+              "P00006",
+              "P00052",
+              "P00139"
+            ],
+            "removed_count": 3,
+            "round": 9,
+            "remaining": {
+              "P00001": 22,
+              "P00003": 14,
+              "P00002": 10,
+              "P00005": 2,
+              "P00004": 1
+            }
+          },
+          {
+            "position": 159,
+            "key": "P00895",
+            "action": "decrement",
+            "removed": [
+              "P00006",
+              "P00537",
+              "P00942"
+            ],
+            "removed_count": 3,
+            "round": 10,
+            "remaining": {
+              "P00001": 29,
+              "P00002": 19,
+              "P00003": 16,
+              "P00005": 3,
+              "P00004": 2
+            }
+          },
+          {
+            "position": 168,
+            "key": "P00094",
+            "action": "decrement",
+            "removed": [
+              "P00350",
+              "P00568",
+              "P00804"
+            ],
+            "removed_count": 3,
+            "round": 11,
+            "remaining": {
+              "P00001": 30,
+              "P00002": 19,
+              "P00003": 17,
+              "P00005": 2,
+              "P00004": 1
+            }
+          },
+          {
+            "position": 192,
+            "key": "P00133",
+            "action": "decrement",
+            "removed": [
+              "P00006",
+              "P00059",
+              "P00180"
+            ],
+            "removed_count": 3,
+            "round": 12,
+            "remaining": {
+              "P00001": 32,
+              "P00002": 24,
+              "P00003": 18,
+              "P00004": 6,
+              "P00005": 4
+            }
+          }
+        ],
+        "decrements": 361,
+        "absent_error_bound": 361
+      },
+      "space_saving": {
+        "verified": true,
+        "retained": 8,
+        "memory_bytes": 1708,
+        "recall": 0.625,
+        "precision": 0.625,
+        "missing": [
+          "P00006",
+          "P00926",
+          "P00087"
+        ],
+        "missing_count": 3,
+        "max_abs_error": 452,
+        "threshold": 625.0,
+        "rows": [
+          {
+            "key": "P00001",
+            "exact": 1064,
+            "estimate": 1064,
+            "error": 0,
+            "error_bound": 0
+          },
+          {
+            "key": "P00002",
+            "exact": 884,
+            "estimate": 885,
+            "error": 1,
+            "error_bound": 2
+          },
+          {
+            "key": "P00003",
+            "exact": 730,
+            "estimate": 730,
+            "error": 0,
+            "error_bound": 0
+          },
+          {
+            "key": "P00004",
+            "exact": 504,
+            "estimate": 508,
+            "error": 4,
+            "error_bound": 42
+          },
+          {
+            "key": "P00005",
+            "exact": 370,
+            "estimate": 454,
+            "error": 84,
+            "error_bound": 447
+          },
+          {
+            "key": "P00066",
+            "exact": 1,
+            "estimate": 453,
+            "error": 452,
+            "error_bound": 452
+          },
+          {
+            "key": "P00081",
+            "exact": 2,
+            "estimate": 453,
+            "error": 451,
+            "error_bound": 452
+          },
+          {
+            "key": "P00604",
+            "exact": 1,
+            "estimate": 453,
+            "error": 452,
+            "error_bound": 452
+          }
+        ],
+        "trace": [
+          {
+            "position": 17,
+            "key": "P00785",
+            "action": "replace",
+            "evicted": "P00006",
+            "inherited": 1,
+            "estimate": 2,
+            "error_bound": 1
+          },
+          {
+            "position": 19,
+            "key": "P00005",
+            "action": "replace",
+            "evicted": "P00142",
+            "inherited": 1,
+            "estimate": 2,
+            "error_bound": 1
+          },
+          {
+            "position": 21,
+            "key": "P00002",
+            "action": "replace",
+            "evicted": "P00520",
+            "inherited": 1,
+            "estimate": 2,
+            "error_bound": 1
+          },
+          {
+            "position": 22,
+            "key": "P00195",
+            "action": "replace",
+            "evicted": "P00795",
+            "inherited": 1,
+            "estimate": 2,
+            "error_bound": 1
+          },
+          {
+            "position": 23,
+            "key": "P00006",
+            "action": "replace",
+            "evicted": "P00898",
+            "inherited": 1,
+            "estimate": 2,
+            "error_bound": 1
+          },
+          {
+            "position": 27,
+            "key": "P00678",
+            "action": "replace",
+            "evicted": "P00002",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 28,
+            "key": "P00002",
+            "action": "replace",
+            "evicted": "P00004",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 32,
+            "key": "P00076",
+            "action": "replace",
+            "evicted": "P00005",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 33,
+            "key": "P00721",
+            "action": "replace",
+            "evicted": "P00006",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 34,
+            "key": "P00138",
+            "action": "replace",
+            "evicted": "P00195",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 39,
+            "key": "P00004",
+            "action": "replace",
+            "evicted": "P00785",
+            "inherited": 2,
+            "estimate": 3,
+            "error_bound": 2
+          },
+          {
+            "position": 40,
+            "key": "P00182",
+            "action": "replace",
+            "evicted": "P00004",
+            "inherited": 3,
+            "estimate": 4,
+            "error_bound": 3
+          }
+        ],
+        "replacements": 1471,
+        "absent_error_bound": 453
+      }
+    },
+    "titles": {
+      "P00001": "Aster Swift 14",
+      "P00002": "Nimbus Studio 15",
+      "P00003": "Aster Campus 13",
+      "P00004": "Pebble ANC Headphones",
+      "P00005": "Vertex DevBook 14",
+      "P00006": "Aster Swift 14 Reserve",
+      "P00066": "FrameView Sound 0066",
+      "P00081": "Vertex Link 0081",
+      "P00082": "Kite Vault 0082",
+      "P00087": "Nimbus Book 0087",
+      "P00144": "Pebble Dock 0144",
+      "P00149": "Vertex Book 0149",
+      "P00154": "Nimbus Sound 0154",
+      "P00425": "Aster Link 0425",
+      "P00604": "Pebble Book 0604",
+      "P00831": "Vertex Vault 0831",
+      "P00861": "Kite Sound 0861",
+      "P00926": "Aster Sound 0926"
+    },
+    "verified": true
+  }
+}

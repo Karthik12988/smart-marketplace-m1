@@ -348,7 +348,7 @@ def _integer_field(value: str, field: str, line: int, minimum: int) -> int:
     return int(raw)
 
 
-def parse_catalogue_csv(text: str) -> list[Product]:
+def parse_catalogue_csv(text: str, *, membership=None) -> list[Product]:
     reader = csv.DictReader(io.StringIO(text.removeprefix("\ufeff"), newline=""), strict=True)
     products = []
     used_ids = set()
@@ -364,9 +364,11 @@ def parse_catalogue_csv(text: str) -> list[Product]:
             description = row["description"]
             if not all((product_id, title, category, description.strip())):
                 raise ValueError(f"Line {line}: id, title, description and category are required.")
-            if product_id in used_ids:
+            if (membership is None or product_id in membership) and product_id in used_ids:
                 raise ValueError(f"Line {line}: repeated product ID {product_id!r}.")
             used_ids.add(product_id)
+            if membership is not None:
+                membership.add(product_id)
             products.append(Product(
                 product_id, title, description, category,
                 _integer_field(row["price"], "price", line, 0),

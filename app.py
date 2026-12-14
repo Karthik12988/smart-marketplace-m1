@@ -1,4 +1,4 @@
-"""Loopback web interface for the Smart Marketplace M2 prototype."""
+"""Loopback web interface for the Smart Marketplace M3 prototype."""
 
 import argparse
 from dataclasses import asdict
@@ -17,6 +17,8 @@ from core import (
     scan, scan_trace,
 )
 from exact import Conflict, Workspaces
+from membership import BloomFilter
+from probabilistic import analytics, duplicates, membership
 
 
 ROOT = Path(__file__).resolve().parent
@@ -29,9 +31,11 @@ STATIC = {
     '/styles.css': ('styles.css', 'text/css; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
     '/exact.js': ('exact.js', 'text/javascript; charset=utf-8'),
+    '/probabilistic.js': ('probabilistic.js', 'text/javascript; charset=utf-8'),
 }
 EXACT_GET = {'inventory', 'substring', 'category'}
 EXACT_POST = {'inventory', 'category', 'aggregate', 'offline'}
+PROBABILISTIC_GET = {'analytics': analytics, 'membership': membership, 'duplicates': duplicates}
 SORT_KEYS = {
     'id': lambda product: product.id,
     'price_asc': lambda product: (product.price, product.id),
@@ -126,6 +130,15 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
             elif url.path == '/api/exact/evidence':
                 self.response(HTTPStatus.OK, (ROOT / 'evidence' / 'm2.json').read_bytes(),
                               'application/json; charset=utf-8')
+            elif url.path == '/api/probabilistic/evidence':
+                self.response(HTTPStatus.OK, (ROOT / 'evidence' / 'm3.json').read_bytes(),
+                              'application/json; charset=utf-8')
+            elif url.path.startswith('/api/probabilistic/'):
+                service = PROBABILISTIC_GET.get(url.path.removeprefix('/api/probabilistic/'))
+                if service is None:
+                    self.json_response({'error': 'Page not found.'}, HTTPStatus.NOT_FOUND)
+                else:
+                    self.json_response(service(self.products(params), params))
             elif url.path.startswith('/api/exact/') and url.path.rsplit('/', 1)[1] in EXACT_GET:
                 self.exact(url.path.rsplit('/', 1)[1], params)
             elif url.path == '/api/sample.csv':
@@ -161,7 +174,9 @@ class MarketplaceHandler(BaseHTTPRequestHandler):
                 return
             if not isinstance(payload, dict) or not isinstance(payload.get('csv'), str):
                 raise ValueError('Upload a valid UTF-8 CSV file.')
-            products = parse_catalogue_csv(payload['csv'])
+            raw_csv = payload['csv']
+            capacity = min(IMPORT_LIMIT, raw_csv.count('\n') + 1)
+            products = parse_catalogue_csv(raw_csv, membership=BloomFilter(capacity, target_fpr=.01))
             if not 1 <= len(products) <= IMPORT_LIMIT:
                 raise ValueError('Upload between 1 and 20,000 products.')
             self.server.workspaces.set(session, 'imported', tuple(products))
@@ -253,7 +268,7 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
     with MarketplaceServer(('127.0.0.1', args.port)) as server:
-        print(f'Smart Marketplace M2 is running at http://127.0.0.1:{server.server_port}', flush=True)
+        print(f'Smart Marketplace M3 is running at http://127.0.0.1:{server.server_port}', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
